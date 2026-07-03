@@ -1,0 +1,57 @@
+{
+  "common": {
+    "continue": "Continue",
+    "skip": "Skip for now"
+  },
+  "onboarding": {
+    "welcome": {
+      "greeting": "Welcome to Kurd Notes"
+    },
+    "language": {
+      "question": "Which language do you prefer?",
+      "kurdish": "کوردی",
+      "english": "English"
+    },
+    "about": {
+      "title": "About Kurd Notes",
+      "cta": "Get Started",
+      "cards": {
+        "what": {
+          "title": "What is Kurd Notes?",
+          "body": "Kurd Notes is a dedicated app for capturing and organizing your ideas, built with a modern, effortless experience designed specifically for Kurdish users."
+        },
+        "mission": {
+          "title": "Our Mission",
+          "body": "Our mission is to give Kurdish students and professionals a beautiful, world-class tool in their own language."
+        },
+        "who": {
+          "title": "Who is it for?",
+          "body": "For students, researchers, and anyone who needs a clean, organized place to capture knowledge."
+        }
+      }
+    },
+    "auth": {
+      "title": "Sign In",
+      "email": "Email",
+      "password": "Password",
+      "login": "Log In",
+      "google": "Continue with Google",
+      "apple": "Continue with Apple"
+    },
+    "profile": {
+      "title": "Your Profile",
+      "name": "Name",
+      "university": "University",
+      "college": "College",
+      "department": "Department",
+      "studyStage": "Study Stage"
+    },
+    "success": {
+      "greeting": "Welcome, {{name}}"
+    },
+    "dashboard": {
+      "heading": "KURD NOTES",
+      "subtitle": "This section is currently under development."
+    }
+  }
+}
