@@ -10,7 +10,8 @@
       "Bash(awk '$0 ~ /21:17:2[3-9]|21:17:3[0-9]|21:17:4[0-6]/')",
       "Bash(find node_modules/expo-modules-core -iname \"reload*\")",
       "Bash(cat node_modules/expo-modules-core/build/reload.js)",
-      "Bash(powershell -Command \"Stop-Process -Id 20540,2848 -Force -ErrorAction SilentlyContinue\")"
+      "Bash(powershell -Command \"Stop-Process -Id 20540,2848 -Force -ErrorAction SilentlyContinue\")",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
