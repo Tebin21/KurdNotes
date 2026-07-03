@@ -9,12 +9,18 @@ import Animated, {
   withTiming,
   Easing,
 } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Circle, Path } from 'react-native-svg';
+import Svg, {
+  Defs,
+  LinearGradient as SvgLinearGradient,
+  Stop,
+  Circle,
+  Path,
+} from 'react-native-svg';
 import { colors } from '@/theme/colors';
 
 const AnimatedSvg = Animated.createAnimatedComponent(Svg);
 
-export function DashboardIllustration(): ReactElement {
+export function EmptyFolderIllustration(): ReactElement {
   const breathe = useSharedValue(0);
 
   useEffect(() => {
@@ -36,20 +42,21 @@ export function DashboardIllustration(): ReactElement {
     <View style={styles.container} pointerEvents="none">
       <AnimatedSvg width={140} height={140} viewBox="0 0 140 140" style={animatedStyle}>
         <Defs>
-          <SvgLinearGradient id="dashGradient" x1="0" y1="0" x2="1" y2="1">
+          <SvgLinearGradient id="emptyFolderGradient" x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={colors.primaryMuted} />
             <Stop offset="1" stopColor={colors.primary} stopOpacity={0.15} />
           </SvgLinearGradient>
         </Defs>
-        <Circle cx={70} cy={70} r={60} fill="url(#dashGradient)" />
+        <Circle cx={70} cy={70} r={60} fill="url(#emptyFolderGradient)" />
         <Path
-          d="M50 46h40a6 6 0 016 6v36a6 6 0 01-6 6H50a6 6 0 01-6-6V52a6 6 0 016-6z"
+          d="M38 54a6 6 0 016-6h16l6 7h30a6 6 0 016 6v34a6 6 0 01-6 6H44a6 6 0 01-6-6V54z"
           fill={colors.background}
           stroke={colors.primary}
           strokeWidth={3}
+          strokeLinejoin="round"
         />
         <Path
-          d="M56 62h28M56 74h28M56 86h18"
+          d="M60 82h20M70 72v20"
           stroke={colors.primary}
           strokeWidth={3}
           strokeLinecap="round"

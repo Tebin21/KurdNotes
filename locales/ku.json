@@ -41,17 +41,133 @@
     "profile": {
       "title": "زانیاریی کەسیت",
       "name": "ناو",
-      "university": "زانکۆ",
-      "college": "کۆلێژ",
-      "department": "بەش",
-      "studyStage": "قۆناغی خوێندن"
+      "educationType": "جۆری خوێندن",
+      "educationTypes": {
+        "highSchool": "خوێندکاری ئامادەیی",
+        "institute": "خوێندکاری پەیمانگا",
+        "university": "خوێندکاری زانکۆ",
+        "teacher": "مامۆستا",
+        "other": "هیتر"
+      }
     },
     "success": {
       "greeting": "بەخێربێیت، {{name}}"
+    }
+  },
+  "dashboard": {
+    "topBar": {
+      "searchPlaceholder": "گەڕان بۆ فایلەکان...",
+      "settings": "ڕێکخستنەکان",
+      "createFolder": "دروستکردنی بوخچە",
+      "createFile": "دروستکردنی فایل"
     },
-    "dashboard": {
-      "heading": "KURD NOTES",
-      "subtitle": "ئەم بەشە لە ئێستادا لە ژێر گەشەپێدانە."
+    "importBanner": {
+      "title": "هاوردەکردنی فایل",
+      "subtitle": "فایلە خوێندنەکانت باربکە",
+      "formats": "PDF, DOC, DOCX, PPT, PPTX, TXT, RTF, ODT",
+      "cta": "هاوردەکردنی فایل",
+      "dragDrop": "فایلەکان ڕابکێشە و لێرە دایبنێ"
+    },
+    "categories": {
+      "title": "بوخچەکان",
+      "viewAll": "بینینی هەموو",
+      "viewLess": "بینینی کەمتر",
+      "fileCount_one": "{{count}} فایل",
+      "fileCount_other": "{{count}} فایل"
+    },
+    "files": {
+      "title": "فایلەکان",
+      "sort": {
+        "recent": "نوێترین",
+        "oldest": "کۆنترین",
+        "az": "A-Z",
+        "za": "Z-A",
+        "largest": "گەورەترین",
+        "smallest": "بچووکترین",
+        "recentlyOpened": "دواین کراوەتەوە"
+      },
+      "view": {
+        "grid": "بینینی تۆڕ",
+        "list": "بینینی لیست"
+      }
+    },
+    "emptyState": {
+      "title": "هێشتا هیچ PDFـیەک نییە",
+      "subtitle": "یەکەم PDFـی خۆت هاوردە یان دروست بکە."
+    },
+    "favorites": {
+      "title": "دڵخوازەکان",
+      "seeAll": "بینینی هەموو",
+      "empty": "هێشتا هیچ دڵخوازێک نییە"
+    },
+    "actionMenu": {
+      "rename": "ناونانی دووبارە",
+      "changeColor": "گۆڕینی ڕەنگی بوخچە",
+      "favorite": "زیادکردن بۆ دڵخوازەکان",
+      "unfavorite": "لابردن لە دڵخوازەکان",
+      "share": "هاوبەشکردن",
+      "delete": "سڕینەوە"
+    },
+    "nameEntry": {
+      "createFolderTitle": "دروستکردنی بوخچە",
+      "renameFolderTitle": "ناونانی دووبارەی بوخچە",
+      "createFileTitle": "دروستکردنی فایل",
+      "renameFileTitle": "ناونانی دووبارەی فایل",
+      "nameLabel": "ناو",
+      "colorLabel": "ڕەنگ",
+      "create": "دروستکردن",
+      "save": "پاشەکەوتکردن",
+      "cancel": "پاشگەزبوونەوە"
+    },
+    "deleteDialog": {
+      "titleFolder": "بوخچە بسڕدرێتەوە؟",
+      "titleFile": "فایل بسڕدرێتەوە؟",
+      "messageFolder": "ئەمە بە یەکجاری \"{{name}}\" و هەموو ناوەڕۆکی ناوی دەسڕێتەوە.",
+      "messageFile": "ئەمە بە یەکجاری \"{{name}}\" دەسڕێتەوە.",
+      "confirm": "سڕینەوە",
+      "cancel": "پاشگەزبوونەوە"
+    },
+    "breadcrumbs": {
+      "home": "سەرەکی"
+    },
+    "colors": {
+      "green": "سەوز",
+      "blue": "شین",
+      "purple": "مۆر",
+      "orange": "پرتەقاڵی",
+      "red": "سوور",
+      "yellow": "زەرد",
+      "gray": "خۆڵەمێشی",
+      "pink": "پەمەیی",
+      "teal": "شینی دەریایی"
+    },
+    "conversion": {
+      "queued": "لە ڕیزدایە...",
+      "converting": "گۆڕین... %{{progress}}",
+      "failedProviderUnavailable": "گۆڕین بۆ ئەم جۆرە فایلە هێشتا بەردەست نییە",
+      "failedGeneric": "گۆڕینەکە سەرکەوتوو نەبوو",
+      "failedInterrupted": "وەستا — دووبارە هەوڵبدەرەوە",
+      "failedSourceMissing": "فایلی بنەڕەتی چیتر بەردەست نییە — تکایە دووبارە هاوردەی بکە",
+      "cancelled": "هەڵوەشێنرایەوە",
+      "retry": "دووبارە هەوڵدان",
+      "cancel": "هەڵوەشاندنەوە",
+      "dismiss": "پشتگوێخستن"
+    },
+    "search": {
+      "noResults": "هیچ ئەنجامێک نەدۆزرایەوە بۆ \"{{query}}\"",
+      "resultsIn": "لە {{path}}"
+    },
+    "share": {
+      "preparingZip": "بوخچەکە ئامادە دەکرێت بۆ هاوبەشکردن...",
+      "zipFailed": "نەتوانرا بوخچەکە ئامادە بکرێت بۆ هاوبەشکردن"
+    },
+    "openStub": {
+      "title": "بەم زووانە",
+      "message": "کردنەوە و دەستکاریکردنی PDF هێشتا بەردەست نییە."
+    },
+    "settingsPlaceholder": {
+      "title": "ڕێکخستنەکان",
+      "subtitle": "بەم زووانە"
     }
   }
 }

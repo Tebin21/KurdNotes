@@ -32,7 +32,10 @@ export function WelcomeIllustration(): ReactElement {
   return (
     <View style={styles.container} pointerEvents="none">
       <AnimatedView style={[styles.blob, blobStyle]}>
-        <LinearGradient colors={[colors.primaryMuted, 'transparent']} style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={[colors.primaryMuted, 'transparent']}
+          style={StyleSheet.absoluteFill}
+        />
       </AnimatedView>
       <Svg width={120} height={120} viewBox="0 0 120 120">
         <Defs>

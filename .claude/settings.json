@@ -11,7 +11,12 @@
       "Bash(find node_modules/expo-modules-core -iname \"reload*\")",
       "Bash(cat node_modules/expo-modules-core/build/reload.js)",
       "Bash(powershell -Command \"Stop-Process -Id 20540,2848 -Force -ErrorAction SilentlyContinue\")",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "PowerShell(npx expo install expo-document-picker expo-file-system expo-sharing expo-print expo-dev-client)",
+      "Bash(node -p \"require\\('./node_modules/expo-file-system/package.json'\\).version\")",
+      "Bash(xargs grep -l \"FileSystemFile\")",
+      "Bash(xargs grep -l \"printToFileAsync\")",
+      "Bash(npx prettier *)"
     ]
   }
 }

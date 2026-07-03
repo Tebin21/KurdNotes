@@ -20,7 +20,13 @@ interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
 }
 
-export function TextField({ label, value, onFocus, onBlur, ...rest }: TextFieldProps): ReactElement {
+export function TextField({
+  label,
+  value,
+  onFocus,
+  onBlur,
+  ...rest
+}: TextFieldProps): ReactElement {
   const isRTL = useRTL();
   const [isFocused, setIsFocused] = useState(false);
   const hasValue = Boolean(value && value.length > 0);

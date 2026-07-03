@@ -41,17 +41,133 @@
     "profile": {
       "title": "Your Profile",
       "name": "Name",
-      "university": "University",
-      "college": "College",
-      "department": "Department",
-      "studyStage": "Study Stage"
+      "educationType": "Education Type",
+      "educationTypes": {
+        "highSchool": "High School Student",
+        "institute": "Institute Student",
+        "university": "University Student",
+        "teacher": "Teacher",
+        "other": "Other"
+      }
     },
     "success": {
       "greeting": "Welcome, {{name}}"
+    }
+  },
+  "dashboard": {
+    "topBar": {
+      "searchPlaceholder": "Search files...",
+      "settings": "Settings",
+      "createFolder": "Create Folder",
+      "createFile": "Create File"
     },
-    "dashboard": {
-      "heading": "KURD NOTES",
-      "subtitle": "This section is currently under development."
+    "importBanner": {
+      "title": "Import File",
+      "subtitle": "Upload your study files",
+      "formats": "PDF, DOC, DOCX, PPT, PPTX, TXT, RTF, ODT",
+      "cta": "Import File",
+      "dragDrop": "Drag & Drop files here"
+    },
+    "categories": {
+      "title": "Categories",
+      "viewAll": "View all",
+      "viewLess": "View less",
+      "fileCount_one": "{{count}} file",
+      "fileCount_other": "{{count}} files"
+    },
+    "files": {
+      "title": "Files",
+      "sort": {
+        "recent": "Recent",
+        "oldest": "Oldest",
+        "az": "A-Z",
+        "za": "Z-A",
+        "largest": "Largest",
+        "smallest": "Smallest",
+        "recentlyOpened": "Recently Opened"
+      },
+      "view": {
+        "grid": "Grid view",
+        "list": "List view"
+      }
+    },
+    "emptyState": {
+      "title": "No PDFs yet",
+      "subtitle": "Import or create your first PDF."
+    },
+    "favorites": {
+      "title": "Favorites",
+      "seeAll": "See all",
+      "empty": "No favorites yet"
+    },
+    "actionMenu": {
+      "rename": "Rename",
+      "changeColor": "Change Folder Color",
+      "favorite": "Add to Favorites",
+      "unfavorite": "Remove from Favorites",
+      "share": "Share",
+      "delete": "Delete"
+    },
+    "nameEntry": {
+      "createFolderTitle": "Create Folder",
+      "renameFolderTitle": "Rename Folder",
+      "createFileTitle": "Create File",
+      "renameFileTitle": "Rename File",
+      "nameLabel": "Name",
+      "colorLabel": "Color",
+      "create": "Create",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "deleteDialog": {
+      "titleFolder": "Delete folder?",
+      "titleFile": "Delete file?",
+      "messageFolder": "This will permanently delete \"{{name}}\" and everything inside it.",
+      "messageFile": "This will permanently delete \"{{name}}\".",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "breadcrumbs": {
+      "home": "Home"
+    },
+    "colors": {
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "orange": "Orange",
+      "red": "Red",
+      "yellow": "Yellow",
+      "gray": "Gray",
+      "pink": "Pink",
+      "teal": "Teal"
+    },
+    "conversion": {
+      "queued": "Queued…",
+      "converting": "Converting… {{progress}}%",
+      "failedProviderUnavailable": "Conversion for this file type isn't available yet",
+      "failedGeneric": "Conversion failed",
+      "failedInterrupted": "Interrupted — try again",
+      "failedSourceMissing": "Original file no longer available — please re-import",
+      "cancelled": "Cancelled",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "dismiss": "Dismiss"
+    },
+    "search": {
+      "noResults": "No results for \"{{query}}\"",
+      "resultsIn": "in {{path}}"
+    },
+    "share": {
+      "preparingZip": "Preparing folder for sharing…",
+      "zipFailed": "Couldn't prepare this folder for sharing"
+    },
+    "openStub": {
+      "title": "Coming soon",
+      "message": "Opening and editing PDFs isn't available yet."
+    },
+    "settingsPlaceholder": {
+      "title": "Settings",
+      "subtitle": "Coming soon"
     }
   }
 }

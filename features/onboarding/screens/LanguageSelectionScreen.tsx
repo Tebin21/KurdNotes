@@ -52,7 +52,10 @@ export function LanguageSelectionScreen(): ReactElement {
           onPress={() => setSelected('en')}
         />
       </View>
-      <Animated.View style={[styles.continueWrapper, continueStyle]} pointerEvents={selected ? 'auto' : 'none'}>
+      <Animated.View
+        style={[styles.continueWrapper, continueStyle]}
+        pointerEvents={selected ? 'auto' : 'none'}
+      >
         <Button label={t('common.continue')} onPress={handleContinue} />
       </Animated.View>
     </ScreenContainer>

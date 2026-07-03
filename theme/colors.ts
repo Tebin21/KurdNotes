@@ -10,6 +10,8 @@ export const colors = {
   successGlow: '#00C97733',
   disabled: '#C7C7CC',
   danger: '#D64545',
+  dangerMuted: '#FBEAEA',
+  overlay: 'rgba(0,0,0,0.4)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

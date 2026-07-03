@@ -3,11 +3,13 @@ import { StyleSheet, View, type ViewStyle, type StyleProp } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { MAX_CONTENT_WIDTH } from '@/constants/layout';
+import { DASHBOARD_MAX_CONTENT_WIDTH, MAX_CONTENT_WIDTH } from '@/constants/layout';
 
 interface ScreenContainerProps extends PropsWithChildren {
   style?: StyleProp<ViewStyle>;
   centered?: boolean;
+  /** Swaps in the wider dashboard content cap (multi-column grid screens) instead of the default single-column width. */
+  fullBleed?: boolean;
 }
 
 /**
@@ -18,10 +20,20 @@ export function ScreenContainer({
   children,
   style,
   centered = false,
+  fullBleed = false,
 }: ScreenContainerProps): ReactElement {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={[styles.content, centered && styles.centered, style]}>{children}</View>
+      <View
+        style={[
+          styles.content,
+          { maxWidth: fullBleed ? DASHBOARD_MAX_CONTENT_WIDTH : MAX_CONTENT_WIDTH },
+          centered && styles.centered,
+          style,
+        ]}
+      >
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
@@ -34,7 +46,6 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     width: '100%',
-    maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: 'center',
     paddingHorizontal: spacing.lg,
   },

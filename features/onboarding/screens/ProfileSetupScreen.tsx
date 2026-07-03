@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -6,12 +6,13 @@ import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
+import { Select } from '@/components/ui/Select';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { useProfileStore } from '@/store/profileStore';
 import { typography } from '@/theme/typography';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
-import { EMPTY_PROFILE, type ProfileData } from '@/types/profile';
+import { EMPTY_PROFILE, EDUCATION_TYPES, type ProfileData, type EducationType } from '@/types/profile';
 
 export function ProfileSetupScreen(): ReactElement {
   const { t } = useTranslation();
@@ -20,50 +21,48 @@ export function ProfileSetupScreen(): ReactElement {
   const updateProfile = useProfileStore((state) => state.updateProfile);
   const [form, setForm] = useState<ProfileData>(EMPTY_PROFILE);
 
-  const updateField = useCallback(
-    (field: keyof ProfileData) => (value: string) => {
-      setForm((prev) => ({ ...prev, [field]: value }));
-    },
-    []
+  const updateName = useCallback((value: string) => {
+    setForm((prev) => ({ ...prev, name: value }));
+  }, []);
+
+  const updateEducationType = useCallback((educationType: EducationType) => {
+    setForm((prev) => ({ ...prev, educationType }));
+  }, []);
+
+  const educationOptions = useMemo(
+    () =>
+      EDUCATION_TYPES.map((type) => ({
+        value: type,
+        label: t(`onboarding.profile.educationTypes.${type}`),
+      })),
+    [t]
   );
 
+  const isValid = form.name.trim().length > 0 && form.educationType !== null;
+
   const handleContinue = useCallback(() => {
-    if (!form.name.trim()) return;
+    if (!isValid) return;
     updateProfile(form);
     advanceTo('success');
     router.replace('/success');
-  }, [form, updateProfile, advanceTo, router]);
+  }, [isValid, form, updateProfile, advanceTo, router]);
 
   return (
     <ScreenContainer>
       <Text style={styles.title}>{t('onboarding.profile.title')}</Text>
 
-      <TextField label={t('onboarding.profile.name')} value={form.name} onChangeText={updateField('name')} />
-      <TextField
-        label={t('onboarding.profile.university')}
-        value={form.university}
-        onChangeText={updateField('university')}
-      />
-      <TextField
-        label={t('onboarding.profile.college')}
-        value={form.college}
-        onChangeText={updateField('college')}
-      />
-      <TextField
-        label={t('onboarding.profile.department')}
-        value={form.department}
-        onChangeText={updateField('department')}
-      />
-      <TextField
-        label={t('onboarding.profile.studyStage')}
-        value={form.studyStage}
-        onChangeText={updateField('studyStage')}
+      <TextField label={t('onboarding.profile.name')} value={form.name} onChangeText={updateName} />
+      <Select<EducationType>
+        label={t('onboarding.profile.educationType')}
+        value={form.educationType}
+        options={educationOptions}
+        onChange={updateEducationType}
       />
 
       <Button
         label={t('common.continue')}
         onPress={handleContinue}
-        variant={form.name.trim() ? 'primary' : 'disabled'}
+        variant={isValid ? 'primary' : 'disabled'}
         style={styles.button}
       />
     </ScreenContainer>

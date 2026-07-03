@@ -1,3 +1,6 @@
-import { DashboardPlaceholderScreen } from '@/features/dashboard/screens/DashboardPlaceholderScreen';
+import type { ReactElement } from 'react';
+import { FolderBrowserScreen } from '@/features/dashboard/screens/FolderBrowserScreen';
 
-export default DashboardPlaceholderScreen;
+export default function DashboardRoute(): ReactElement {
+  return <FolderBrowserScreen folderId={null} />;
+}

@@ -1,15 +1,12 @@
+export const EDUCATION_TYPES = ['highSchool', 'institute', 'university', 'teacher', 'other'] as const;
+export type EducationType = (typeof EDUCATION_TYPES)[number];
+
 export interface ProfileData {
   name: string;
-  university: string;
-  college: string;
-  department: string;
-  studyStage: string;
+  educationType: EducationType | null;
 }
 
 export const EMPTY_PROFILE: ProfileData = {
   name: '',
-  university: '',
-  college: '',
-  department: '',
-  studyStage: '',
+  educationType: null,
 };
