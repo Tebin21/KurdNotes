@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
-import { colors } from '@/theme/colors';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { radius } from '@/theme/radius';
-import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { typography, resolveDynamicFontFamily } from '@/theme/typography';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
 import type {
   SearchResultFile,
   SearchResultFolder,
@@ -27,70 +28,113 @@ export function SearchResultsList({
   onOpenFile,
 }: SearchResultsListProps): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
+  const tokens = useResponsiveTokens();
+
+  const iconWrapSize = Math.round(36 * tokens.scale);
 
   if (folders.length === 0 && files.length === 0) {
     return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyLabel}>{t('dashboard.search.noResults', { query })}</Text>
+      <View style={[styles.empty, { paddingVertical: tokens.spacing('xxl') }]}>
+        <Text style={[styles.emptyLabel, { color: colors.textSecondary, fontFamily: fontFamilyForToken('body') }]}>
+          {t('dashboard.search.noResults', { query })}
+        </Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.list}>
+    <View style={[styles.list, { marginTop: tokens.spacing('md') }]}>
       {folders.map(({ folder, pathLabel }) => (
-        <Pressable key={folder.id} onPress={() => onOpenFolder(folder.id)} style={styles.row}>
-          <View style={styles.iconWrap}>
+        <PressableScale
+          key={folder.id}
+          onPress={() => onOpenFolder(folder.id)}
+          accessibilityLabel={folder.name}
+          style={[styles.row, { gap: tokens.spacing('sm'), paddingVertical: tokens.spacing('sm') }]}
+        >
+          <View
+            style={[
+              styles.iconWrap,
+              { width: iconWrapSize, height: iconWrapSize, backgroundColor: colors.surface },
+            ]}
+          >
             <Icon name="folder" size={20} color={colors.primary} />
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text
+              style={[
+                styles.name,
+                { color: colors.textPrimary, fontFamily: resolveDynamicFontFamily(folder.name, 'regular') },
+              ]}
+              numberOfLines={1}
+            >
               {folder.name}
             </Text>
             {pathLabel ? (
-              <Text style={styles.path} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.path,
+                  { color: colors.textSecondary, fontFamily: resolveDynamicFontFamily(pathLabel, 'medium') },
+                ]}
+                numberOfLines={1}
+              >
                 {t('dashboard.search.resultsIn', { path: pathLabel })}
               </Text>
             ) : null}
           </View>
-        </Pressable>
+        </PressableScale>
       ))}
       {files.map(({ file, pathLabel }) => (
-        <Pressable key={file.id} onPress={() => onOpenFile(file)} style={styles.row}>
-          <View style={styles.iconWrap}>
+        <PressableScale
+          key={file.id}
+          onPress={() => onOpenFile(file)}
+          accessibilityLabel={file.name}
+          style={[styles.row, { gap: tokens.spacing('sm'), paddingVertical: tokens.spacing('sm') }]}
+        >
+          <View
+            style={[
+              styles.iconWrap,
+              { width: iconWrapSize, height: iconWrapSize, backgroundColor: colors.surface },
+            ]}
+          >
             <Icon name="pdf-file" size={20} color={colors.danger} />
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text
+              style={[
+                styles.name,
+                { color: colors.textPrimary, fontFamily: resolveDynamicFontFamily(file.name, 'regular') },
+              ]}
+              numberOfLines={1}
+            >
               {file.name}
             </Text>
             {pathLabel ? (
-              <Text style={styles.path} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.path,
+                  { color: colors.textSecondary, fontFamily: resolveDynamicFontFamily(pathLabel, 'medium') },
+                ]}
+                numberOfLines={1}
+              >
                 {t('dashboard.search.resultsIn', { path: pathLabel })}
               </Text>
             ) : null}
           </View>
-        </Pressable>
+        </PressableScale>
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    marginTop: spacing.md,
-  },
+  list: {},
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
   },
   iconWrap: {
-    width: 36,
-    height: 36,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -99,18 +143,14 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.body,
-    color: colors.textPrimary,
   },
   path: {
     ...typography.caption,
-    color: colors.textSecondary,
   },
   empty: {
-    paddingVertical: spacing.xxl,
     alignItems: 'center',
   },
   emptyLabel: {
     ...typography.body,
-    color: colors.textSecondary,
   },
 });

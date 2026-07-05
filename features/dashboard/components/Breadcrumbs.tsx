@@ -1,12 +1,14 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { useRTL } from '@/hooks/useRTL';
 import { mirrorTransform } from '@/utils/rtl';
-import { colors } from '@/theme/colors';
+import { iconSize } from '@/theme/iconSize';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { typography, resolveDynamicFontFamily } from '@/theme/typography';
+import { useTheme } from '@/providers/ThemeProvider';
 import type { FolderEntity } from '@/types/library';
 
 interface BreadcrumbsProps {
@@ -21,27 +23,38 @@ export function Breadcrumbs({
   onNavigateTo,
 }: BreadcrumbsProps): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
   const isRTL = useRTL();
 
   return (
     <View style={styles.row}>
-      <Pressable onPress={onNavigateHome} style={styles.crumb}>
-        <Icon name="home" size={16} color={colors.textSecondary} />
-        <Text style={styles.crumbLabel}>{t('dashboard.breadcrumbs.home')}</Text>
-      </Pressable>
+      <PressableScale onPress={onNavigateHome} style={styles.crumb} hitSlop={8}>
+        <Icon name="home" size={iconSize.sm} color={colors.textSecondary} />
+        <Text
+          style={[styles.crumbLabel, { color: colors.textSecondary, fontFamily: fontFamilyForToken('bodySmall') }]}
+        >
+          {t('dashboard.breadcrumbs.home')}
+        </Text>
+      </PressableScale>
       {trail.map((folder, index) => (
         <View key={folder.id} style={styles.crumb}>
           <View style={mirrorTransform(isRTL)}>
             <Icon name="chevron-right" size={14} color={colors.textSecondary} />
           </View>
-          <Pressable onPress={() => onNavigateTo(folder.id)}>
+          <PressableScale onPress={() => onNavigateTo(folder.id)} hitSlop={8}>
             <Text
-              style={[styles.crumbLabel, index === trail.length - 1 && styles.crumbLabelActive]}
+              style={[
+                styles.crumbLabel,
+                {
+                  color: index === trail.length - 1 ? colors.textPrimary : colors.textSecondary,
+                  fontFamily: resolveDynamicFontFamily(folder.name, 'regular'),
+                },
+              ]}
               numberOfLines={1}
             >
               {folder.name}
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
       ))}
     </View>
@@ -53,8 +66,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: spacing.xs,
-    marginBottom: spacing.md,
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
   crumb: {
     flexDirection: 'row',
@@ -63,9 +76,5 @@ const styles = StyleSheet.create({
   },
   crumbLabel: {
     ...typography.bodySmall,
-    color: colors.textSecondary,
-  },
-  crumbLabelActive: {
-    color: colors.textPrimary,
   },
 });

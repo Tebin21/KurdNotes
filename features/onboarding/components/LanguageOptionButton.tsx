@@ -1,13 +1,13 @@
-import { useCallback } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
 import { useScaleSelect } from '@/animations/useScaleSelect';
-import { colors } from '@/theme/colors';
+import { usePressScale } from '@/animations/usePressScale';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
 import { radius } from '@/theme/radius';
-import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { shadows } from '@/theme/shadows';
+import { typography, resolveDynamicFontFamily } from '@/theme/typography';
+import { useTheme } from '@/providers/ThemeProvider';
 
 interface LanguageOptionButtonProps {
   label: string;
@@ -17,40 +17,71 @@ interface LanguageOptionButtonProps {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/** Ratio derived from the existing type token (theme/typography.ts), not invented. */
+const HEADING2_LINE_HEIGHT_RATIO = typography.heading2.lineHeight / typography.heading2.fontSize;
+
 export function LanguageOptionButton({
   label,
   isSelected,
   onPress,
 }: LanguageOptionButtonProps): ReactElement {
-  const animatedStyle = useScaleSelect(isSelected);
+  const { colors } = useTheme();
+  const tokens = useResponsiveTokens();
+  const selectStyle = useScaleSelect(isSelected, colors);
+  const { animatedStyle: pressStyle, onPressIn, onPressOut, onPress: handlePress } = usePressScale({
+    onPress,
+  });
 
-  const handlePress = useCallback(() => {
-    void Haptics.selectionAsync();
-    onPress();
-  }, [onPress]);
+  const labelFontSize = tokens.fontSize('heading2');
+  const labelLineHeight = Math.round(labelFontSize * HEADING2_LINE_HEIGHT_RATIO);
 
   return (
-    <AnimatedPressable onPress={handlePress} style={[styles.base, animatedStyle]}>
-      <Text style={[styles.label, isSelected && styles.labelSelected]}>{label}</Text>
+    <AnimatedPressable
+      onPress={handlePress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isSelected }}
+      style={[styles.wrapper, { marginBottom: tokens.spacing('md') }, pressStyle]}
+    >
+      <Animated.View
+        style={[
+          styles.card,
+          {
+            paddingVertical: tokens.spacing('lg'),
+            paddingHorizontal: tokens.spacing('xl'),
+          },
+          selectStyle,
+        ]}
+      >
+        <Text
+          style={[
+            styles.label,
+            {
+              color: isSelected ? colors.primary : colors.textPrimary,
+              // Each option shows the language's own name in its own script
+              // (e.g. "کوردی" regardless of the currently selected app language).
+              fontFamily: resolveDynamicFontFamily(label, 'semiBold'),
+              fontSize: labelFontSize,
+              lineHeight: labelLineHeight,
+            },
+          ]}
+        >
+          {label}
+        </Text>
+      </Animated.View>
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
+  wrapper: {},
+  card: {
     borderWidth: 2,
-    borderRadius: radius.md,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
+    borderRadius: radius.xxl,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.md,
+    ...shadows.soft,
   },
-  label: {
-    ...typography.heading2,
-    color: colors.textPrimary,
-  },
-  labelSelected: {
-    color: colors.primary,
-  },
+  label: {},
 });

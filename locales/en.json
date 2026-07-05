@@ -31,12 +31,11 @@
       }
     },
     "auth": {
-      "title": "Sign In",
-      "email": "Email",
-      "password": "Password",
-      "login": "Log In",
+      "heading": "Welcome",
+      "subtitle": "Let's get your notes organized.",
       "google": "Continue with Google",
-      "apple": "Continue with Apple"
+      "apple": "Continue with Apple",
+      "terms": "By continuing, you agree to our Terms & Privacy Policy."
     },
     "profile": {
       "title": "Your Profile",
@@ -56,15 +55,18 @@
   },
   "dashboard": {
     "topBar": {
-      "searchPlaceholder": "Search files...",
+      "searchPlaceholder": "Search for files or folders...",
       "settings": "Settings",
       "createFolder": "Create Folder",
-      "createFile": "Create File"
+      "createFile": "Create File",
+      "favorites": "Favorites"
     },
     "importBanner": {
       "title": "Import File",
-      "subtitle": "Upload your study files",
-      "formats": "PDF, DOC, DOCX, PPT, PPTX, TXT, RTF, ODT",
+      "subtitle": "Add these files so you can edit them.",
+      "formatsPrefix": "You can also add",
+      "formatsList": "PDF - WORD - DOCX - PPTX",
+      "formatsSuffix": "formats.",
       "cta": "Import File",
       "dragDrop": "Drag & Drop files here"
     },
@@ -164,10 +166,62 @@
     "openStub": {
       "title": "Coming soon",
       "message": "Opening and editing PDFs isn't available yet."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "preferences": "Preferences",
+      "profile": "Profile",
+      "about": "About",
+      "account": "Account"
     },
-    "settingsPlaceholder": {
-      "title": "Settings",
-      "subtitle": "Coming soon"
+    "language": {
+      "label": "Language"
+    },
+    "appearance": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "accentColor": {
+      "label": "Accent Color",
+      "colors": {
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "orange": "Orange",
+        "red": "Red",
+        "teal": "Teal",
+        "sky": "Sky Blue",
+        "pink": "Pink",
+        "amber": "Amber",
+        "indigo": "Indigo"
+      }
+    },
+    "displayName": {
+      "label": "Display Name",
+      "placeholder": "Add your name",
+      "sheetTitle": "Edit Display Name",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "about": {
+      "rowLabel": "About Kurd Notes",
+      "appName": "KURD NOTES",
+      "version": "Version {{version}}",
+      "description": "A dedicated app for capturing and organizing your ideas, built with a modern, effortless experience for Kurdish students and professionals.",
+      "developer": "Developer: BexDre",
+      "copyright": "© {{year}} BexDre. All rights reserved.",
+      "tagline": "Created with ❤️ by BexDre"
+    },
+    "signOut": {
+      "label": "Sign Out",
+      "confirmTitle": "Sign out?",
+      "confirmMessage": "You can sign back in anytime. Your folders and files stay on this device.",
+      "confirm": "Sign Out",
+      "cancel": "Cancel"
     }
   }
 }

@@ -1,18 +1,10 @@
-import {
-  useFonts,
-  Vazirmatn_400Regular,
-  Vazirmatn_500Medium,
-  Vazirmatn_600SemiBold,
-  Vazirmatn_700Bold,
-  Vazirmatn_800ExtraBold,
-} from '@expo-google-fonts/vazirmatn';
+import { useFonts } from 'expo-font';
 
 export function useAppFonts(): [boolean, Error | null] {
   return useFonts({
-    Vazirmatn_400Regular,
-    Vazirmatn_500Medium,
-    Vazirmatn_600SemiBold,
-    Vazirmatn_700Bold,
-    Vazirmatn_800ExtraBold,
+    'BaticaSans-Regular': require('@/assets/fonts/baticasans-regular.otf'),
+    'BaticaSans-Bold': require('@/assets/fonts/baticasans-bold.ttf'),
+    'Jana-Regular': require('@/assets/fonts/jana.ttf'),
+    'Jana-Bold': require('@/assets/fonts/jana-bold.ttf'),
   });
 }

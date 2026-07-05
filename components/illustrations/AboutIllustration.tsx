@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Rect } from 'react-native-svg';
-import { colors } from '@/theme/colors';
+import { useTheme } from '@/providers/ThemeProvider';
 
 export function AboutIllustration(): ReactElement {
+  const { colors } = useTheme();
   return (
     <View style={styles.container} pointerEvents="none">
       <Svg width={96} height={96} viewBox="0 0 96 96">

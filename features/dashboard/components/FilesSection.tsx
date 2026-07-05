@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { SegmentedToggle } from '@/components/ui/SegmentedToggle';
 import { ResponsiveGrid } from '@/features/dashboard/components/ResponsiveGrid';
 import { PdfCard } from '@/features/dashboard/components/PdfCard';
 import { PdfListRow } from '@/features/dashboard/components/PdfListRow';
 import { SortMenuSheet } from '@/features/dashboard/components/SortMenuSheet';
 import { DraggableCell } from '@/features/dashboard/dragDrop/DraggableCell';
-import { colors } from '@/theme/colors';
+import { iconSize } from '@/theme/iconSize';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
 import type { FileEntity, SortOption, ViewMode } from '@/types/library';
 
 interface FilesSectionProps {
@@ -42,6 +45,8 @@ export function FilesSection({
   onDismiss,
 }: FilesSectionProps): ReactElement | null {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
+  const tokens = useResponsiveTokens();
   const [sortMenuVisible, setSortMenuVisible] = useState(false);
 
   if (files.length === 0) {
@@ -49,14 +54,29 @@ export function FilesSection({
   }
 
   return (
-    <View style={styles.section}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('dashboard.files.title')}</Text>
+    <View style={[styles.section, { marginTop: tokens.spacing('xxl') }]}>
+      <View style={[styles.header, { marginBottom: tokens.spacing('md') }]}>
+        <Text
+          style={[styles.title, { color: colors.textPrimary, fontFamily: fontFamilyForToken('heading2') }]}
+        >
+          {t('dashboard.files.title')}
+        </Text>
         <View style={styles.headerControls}>
-          <Pressable onPress={() => setSortMenuVisible(true)} style={styles.sortTrigger}>
-            <Icon name="sort" size={16} color={colors.textSecondary} />
-            <Text style={styles.sortLabel}>{t(`dashboard.files.sort.${sortOption}`)}</Text>
-          </Pressable>
+          <PressableScale
+            onPress={() => setSortMenuVisible(true)}
+            style={styles.sortTrigger}
+            hitSlop={12}
+          >
+            <Icon name="sort" size={iconSize.sm} color={colors.textSecondary} />
+            <Text
+              style={[
+                styles.sortLabel,
+                { color: colors.textSecondary, fontFamily: fontFamilyForToken('bodySmall') },
+              ]}
+            >
+              {t(`dashboard.files.sort.${sortOption}`)}
+            </Text>
+          </PressableScale>
           <SegmentedToggle
             value={viewMode}
             onChange={onChangeViewMode}
@@ -110,18 +130,14 @@ export function FilesSection({
 }
 
 const styles = StyleSheet.create({
-  section: {
-    marginTop: spacing.xl,
-  },
+  section: {},
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
   },
   title: {
     ...typography.heading2,
-    color: colors.textPrimary,
   },
   headerControls: {
     flexDirection: 'row',
@@ -135,6 +151,5 @@ const styles = StyleSheet.create({
   },
   sortLabel: {
     ...typography.bodySmall,
-    color: colors.textSecondary,
   },
 });

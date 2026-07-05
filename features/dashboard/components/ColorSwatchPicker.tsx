@@ -1,50 +1,37 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
-import { folderColors, type FolderColorToken } from '@/theme/folderColors';
-import { colors } from '@/theme/colors';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { FOLDER_COLOR_TOKENS, type FolderColorToken } from '@/theme/folderColors';
+import { iconSize } from '@/theme/iconSize';
 import { spacing } from '@/theme/spacing';
+import { useTheme } from '@/providers/ThemeProvider';
 
 interface ColorSwatchPickerProps {
   value: FolderColorToken;
   onChange: (color: FolderColorToken) => void;
 }
 
-const SWATCH_ORDER: FolderColorToken[] = [
-  'green',
-  'blue',
-  'purple',
-  'orange',
-  'red',
-  'yellow',
-  'gray',
-  'pink',
-  'teal',
-];
-
 export function ColorSwatchPicker({ value, onChange }: ColorSwatchPickerProps): ReactElement {
   const { t } = useTranslation();
+  const { colors, folderColors } = useTheme();
 
   return (
     <View style={styles.row}>
-      {SWATCH_ORDER.map((token) => {
+      {FOLDER_COLOR_TOKENS.map((token) => {
         const isSelected = token === value;
         return (
-          <Pressable
+          <PressableScale
             key={token}
-            onPress={() => {
-              void Haptics.selectionAsync();
-              onChange(token);
-            }}
-            accessibilityRole="button"
+            onPress={() => onChange(token)}
             accessibilityLabel={t(`dashboard.colors.${token}`)}
             accessibilityState={{ selected: isSelected }}
+            hitSlop={4}
             style={[styles.swatch, { backgroundColor: folderColors[token].accent }]}
           >
-            {isSelected ? <Icon name="check" size={16} color={colors.secondary} /> : null}
-          </Pressable>
+            {isSelected ? <Icon name="check" size={iconSize.sm} color={colors.secondary} /> : null}
+          </PressableScale>
         );
       })}
     </View>

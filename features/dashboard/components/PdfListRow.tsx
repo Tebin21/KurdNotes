@@ -1,16 +1,16 @@
-import { useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { FavoriteBadge } from '@/components/ui/Badge';
-import { colors } from '@/theme/colors';
+import { iconSize } from '@/theme/iconSize';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { typography, resolveDynamicFontFamily } from '@/theme/typography';
 import { usePdfCardPresentation } from '@/features/dashboard/hooks/usePdfCardPresentation';
+import { useTheme } from '@/providers/ThemeProvider';
 import type { FileEntity } from '@/types/library';
 
 interface PdfListRowProps {
@@ -21,17 +21,17 @@ interface PdfListRowProps {
 
 export function PdfListRow({ file, onPress, onPressMenu }: PdfListRowProps): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
   const presentation = usePdfCardPresentation(file);
 
-  const handlePress = useCallback(() => {
-    if (presentation.isBusy || presentation.isFailed) return;
-    void Haptics.selectionAsync();
-    onPress();
-  }, [presentation.isBusy, presentation.isFailed, onPress]);
-
   return (
-    <Pressable onPress={handlePress} style={styles.row}>
-      <View style={styles.thumbnailWrap}>
+    <PressableScale
+      onPress={onPress}
+      disabled={presentation.isBusy || presentation.isFailed}
+      accessibilityLabel={file.name}
+      style={styles.row}
+    >
+      <View style={[styles.thumbnailWrap, { backgroundColor: colors.surface }]}>
         {file.thumbnailUri ? (
           <Image source={{ uri: file.thumbnailUri }} style={styles.thumbnail} resizeMode="cover" />
         ) : (
@@ -39,23 +39,38 @@ export function PdfListRow({ file, onPress, onPressMenu }: PdfListRowProps): Rea
         )}
       </View>
       <View style={styles.textBlock}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text
+          style={[
+            styles.name,
+            { color: colors.textPrimary, fontFamily: resolveDynamicFontFamily(file.name, 'regular') },
+          ]}
+          numberOfLines={1}
+        >
           {file.name}
         </Text>
-        <Text style={[styles.meta, presentation.isFailed && styles.metaFailed]} numberOfLines={1}>
+        <Text
+          style={[
+            styles.meta,
+            {
+              color: presentation.isFailed ? colors.danger : colors.textSecondary,
+              fontFamily: fontFamilyForToken('caption'),
+            },
+          ]}
+          numberOfLines={1}
+        >
           {presentation.statusLabel ?? presentation.dateLabel}
         </Text>
       </View>
-      {file.isFavorite ? <FavoriteBadge size={16} /> : null}
+      {file.isFavorite ? <FavoriteBadge size={iconSize.sm} /> : null}
       <IconButton
         name="more-horizontal"
         variant="ghost"
         size={32}
-        iconSize={18}
+        iconSize={iconSize.md}
         onPress={onPressMenu}
         accessibilityLabel={t('dashboard.actionMenu.rename')}
       />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -63,15 +78,14 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
   },
   thumbnailWrap: {
     width: 40,
     height: 40,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -85,13 +99,8 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.body,
-    color: colors.textPrimary,
   },
   meta: {
     ...typography.caption,
-    color: colors.textSecondary,
-  },
-  metaFailed: {
-    color: colors.danger,
   },
 });

@@ -1,12 +1,14 @@
 import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { spacing } from '@/theme/spacing';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
 
 interface ResponsiveGridProps<T> {
   data: T[];
   columns: number;
   keyExtractor: (item: T) => string;
   renderItem: (item: T) => ReactNode;
+  /** Per-cell padding (applied on all sides). Defaults to `tokens.spacing('xs')`. */
+  gutter?: number;
 }
 
 /**
@@ -20,12 +22,18 @@ export function ResponsiveGrid<T>({
   columns,
   keyExtractor,
   renderItem,
+  gutter: gutterProp,
 }: ResponsiveGridProps<T>): ReactElement {
+  const tokens = useResponsiveTokens();
+  const gutter = gutterProp ?? tokens.spacing('xs');
   const widthPercent = 100 / columns;
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { marginHorizontal: -gutter }]}>
       {data.map((item) => (
-        <View key={keyExtractor(item)} style={[styles.cell, { width: `${widthPercent}%` }]}>
+        <View
+          key={keyExtractor(item)}
+          style={[styles.cell, { width: `${widthPercent}%`, padding: gutter }]}
+        >
           {renderItem(item)}
         </View>
       ))}
@@ -37,10 +45,6 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginHorizontal: -spacing.xs,
   },
-  cell: {
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.xs,
-  },
+  cell: {},
 });

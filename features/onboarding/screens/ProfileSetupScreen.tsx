@@ -10,16 +10,24 @@ import { Select } from '@/components/ui/Select';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { useProfileStore } from '@/store/profileStore';
 import { typography } from '@/theme/typography';
-import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
 import { EMPTY_PROFILE, EDUCATION_TYPES, type ProfileData, type EducationType } from '@/types/profile';
+
+/** Ratio derived from the existing type token (theme/typography.ts), not invented. */
+const HEADING1_LINE_HEIGHT_RATIO = typography.heading1.lineHeight / typography.heading1.fontSize;
 
 export function ProfileSetupScreen(): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
   const router = useRouter();
+  const tokens = useResponsiveTokens();
   const advanceTo = useOnboardingStore((state) => state.advanceTo);
   const updateProfile = useProfileStore((state) => state.updateProfile);
   const [form, setForm] = useState<ProfileData>(EMPTY_PROFILE);
+
+  const titleFontSize = tokens.fontSize('heading1');
+  const titleLineHeight = Math.round(titleFontSize * HEADING1_LINE_HEIGHT_RATIO);
 
   const updateName = useCallback((value: string) => {
     setForm((prev) => ({ ...prev, name: value }));
@@ -49,7 +57,21 @@ export function ProfileSetupScreen(): ReactElement {
 
   return (
     <ScreenContainer>
-      <Text style={styles.title}>{t('onboarding.profile.title')}</Text>
+      <Text
+        style={[
+          styles.title,
+          {
+            color: colors.textPrimary,
+            fontFamily: fontFamilyForToken('heading1'),
+            fontSize: titleFontSize,
+            lineHeight: titleLineHeight,
+            marginTop: tokens.spacing('xxl'),
+            marginBottom: tokens.spacing('xl'),
+          },
+        ]}
+      >
+        {t('onboarding.profile.title')}
+      </Text>
 
       <TextField label={t('onboarding.profile.name')} value={form.name} onChangeText={updateName} />
       <Select<EducationType>
@@ -63,7 +85,7 @@ export function ProfileSetupScreen(): ReactElement {
         label={t('common.continue')}
         onPress={handleContinue}
         variant={isValid ? 'primary' : 'disabled'}
-        style={styles.button}
+        style={[styles.button, { marginTop: tokens.spacing('md') }]}
       />
     </ScreenContainer>
   );
@@ -71,13 +93,7 @@ export function ProfileSetupScreen(): ReactElement {
 
 const styles = StyleSheet.create({
   title: {
-    ...typography.heading1,
-    color: colors.textPrimary,
     textAlign: 'center',
-    marginTop: spacing.xxl,
-    marginBottom: spacing.xl,
   },
-  button: {
-    marginTop: spacing.md,
-  },
+  button: {},
 });

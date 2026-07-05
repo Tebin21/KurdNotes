@@ -6,7 +6,8 @@ import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { IconButton } from '@/components/ui/IconButton';
 import { useRTL } from '@/hooks/useRTL';
-import { mirrorTransform } from '@/utils/rtl';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { mirrorTransform, rtlTextStyle } from '@/utils/rtl';
 import { CategoriesSection } from '@/features/dashboard/components/CategoriesSection';
 import { FilesSection } from '@/features/dashboard/components/FilesSection';
 import {
@@ -15,7 +16,7 @@ import {
 } from '@/features/dashboard/components/ActionMenuSheet';
 import { ConfirmDeleteDialog } from '@/features/dashboard/components/ConfirmDeleteDialog';
 import { ColorPickerSheet } from '@/features/dashboard/components/ColorPickerSheet';
-import { NameEntrySheet } from '@/features/dashboard/components/NameEntrySheet';
+import { NameEntrySheet } from '@/components/ui/NameEntrySheet';
 import { useResponsiveColumns } from '@/features/dashboard/hooks/useResponsiveColumns';
 import { getFolderRoute } from '@/features/dashboard/utils/routes';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -23,23 +24,35 @@ import { selectFavoriteFolders, selectFavoriteFiles } from '@/store/librarySelec
 import { retryJob, cancelJob, dismissJob } from '@/services/conversion/conversionQueue';
 import { cleanupFiles } from '@/services/library/fileStorage';
 import { shareFile, shareFolder } from '@/services/library/shareService';
-import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { useTheme } from '@/providers/ThemeProvider';
 import type { FileEntity, FolderColor, FolderEntity } from '@/types/library';
 
 type LibraryTarget = { kind: 'folder'; item: FolderEntity } | { kind: 'file'; item: FileEntity };
 
+/** Ratios derived from the existing type tokens (theme/typography.ts), not invented. */
+const DISPLAY_LINE_HEIGHT_RATIO = typography.display.lineHeight / typography.display.fontSize;
+const BODY_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.fontSize;
+
 export function FavoritesScreen(): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
   const router = useRouter();
   const isRTL = useRTL();
+  const tokens = useResponsiveTokens();
   const columns = useResponsiveColumns();
+
+  const titleFontSize = tokens.fontSize('display');
+  const titleLineHeight = Math.round(titleFontSize * DISPLAY_LINE_HEIGHT_RATIO);
+  const emptyFontSize = tokens.fontSize('body');
+  const emptyLineHeight = Math.round(emptyFontSize * BODY_LINE_HEIGHT_RATIO);
 
   const folders = useLibraryStore((state) => state.folders);
   const files = useLibraryStore((state) => state.files);
   const viewMode = useLibraryStore((state) => state.viewMode);
   const sortOption = useLibraryStore((state) => state.sortOption);
+  const folderViewMode = useLibraryStore((state) => state.folderViewMode);
+  const folderSortOption = useLibraryStore((state) => state.folderSortOption);
 
   const [renameTarget, setRenameTarget] = useState<LibraryTarget | null>(null);
   const [colorTarget, setColorTarget] = useState<FolderEntity | null>(null);
@@ -103,6 +116,17 @@ export function FavoritesScreen(): ReactElement {
     [t]
   );
 
+  const handleRetry = useCallback((file: FileEntity) => {
+    if (file.conversionJobId) retryJob(file.conversionJobId);
+  }, []);
+  const handleCancel = useCallback((file: FileEntity) => {
+    if (file.conversionJobId) cancelJob(file.conversionJobId);
+  }, []);
+  const handleDismiss = useCallback((file: FileEntity) => {
+    if (file.conversionJobId) dismissJob(file.conversionJobId);
+    else useLibraryStore.getState().deleteFile(file.id);
+  }, []);
+
   const handleMenuAction = useCallback(
     (action: ActionMenuAction) => {
       setMenuTarget((current) => {
@@ -125,11 +149,20 @@ export function FavoritesScreen(): ReactElement {
           case 'delete':
             setDeleteTarget(current);
             break;
+          case 'retry':
+            if (current.kind === 'file') handleRetry(current.item);
+            break;
+          case 'cancel':
+            if (current.kind === 'file') handleCancel(current.item);
+            break;
+          case 'dismiss':
+            if (current.kind === 'file') handleDismiss(current.item);
+            break;
         }
         return null;
       });
     },
-    [handleShare]
+    [handleShare, handleRetry, handleCancel, handleDismiss]
   );
 
   const handleConfirmDelete = useCallback(() => {
@@ -144,23 +177,20 @@ export function FavoritesScreen(): ReactElement {
     setDeleteTarget(null);
   }, [deleteTarget]);
 
-  const handleRetry = useCallback((file: FileEntity) => {
-    if (file.conversionJobId) retryJob(file.conversionJobId);
-  }, []);
-  const handleCancel = useCallback((file: FileEntity) => {
-    if (file.conversionJobId) cancelJob(file.conversionJobId);
-  }, []);
-  const handleDismiss = useCallback((file: FileEntity) => {
-    if (file.conversionJobId) dismissJob(file.conversionJobId);
-    else useLibraryStore.getState().deleteFile(file.id);
-  }, []);
-
   const isEmpty = favoriteFolders.length === 0 && favoriteFiles.length === 0;
 
   return (
     <ScreenContainer fullBleed>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.backButton, mirrorTransform(!isRTL)]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: tokens.spacing('lg'), paddingBottom: tokens.spacing('xxl') },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={[styles.backButton, mirrorTransform(!isRTL), { marginBottom: tokens.spacing('sm') }]}
+        >
           <IconButton
             name="chevron-right"
             variant="ghost"
@@ -168,18 +198,50 @@ export function FavoritesScreen(): ReactElement {
             onPress={() => router.back()}
           />
         </View>
-        <Text style={styles.title}>{t('dashboard.favorites.title')}</Text>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: colors.textPrimary,
+              fontFamily: fontFamilyForToken('display'),
+              fontSize: titleFontSize,
+              lineHeight: titleLineHeight,
+              marginBottom: tokens.spacing('md'),
+              ...rtlTextStyle(isRTL),
+              alignSelf: isRTL ? 'flex-end' : 'flex-start',
+            },
+          ]}
+        >
+          {t('dashboard.favorites.title')}
+        </Text>
 
         {isEmpty ? (
-          <Text style={styles.empty}>{t('dashboard.favorites.empty')}</Text>
+          <Text
+            style={[
+              styles.empty,
+              {
+                color: colors.textSecondary,
+                fontFamily: fontFamilyForToken('body'),
+                fontSize: emptyFontSize,
+                lineHeight: emptyLineHeight,
+                marginTop: tokens.spacing('xl'),
+              },
+            ]}
+          >
+            {t('dashboard.favorites.empty')}
+          </Text>
         ) : (
           <>
             <CategoriesSection
               folders={favoriteFolders}
               fileCountByFolderId={fileCountByFolderId}
               columns={columns}
+              viewMode={folderViewMode}
+              sortOption={folderSortOption}
               onOpenFolder={handleOpenFolder}
               onPressMenu={(folder) => setMenuTarget({ kind: 'folder', item: folder })}
+              onChangeViewMode={(mode) => useLibraryStore.getState().setFolderViewMode(mode)}
+              onChangeSortOption={(option) => useLibraryStore.getState().setFolderSortOption(option)}
             />
             <FilesSection
               files={favoriteFiles}
@@ -220,6 +282,7 @@ export function FavoritesScreen(): ReactElement {
         visible={menuTarget !== null}
         mode={menuTarget?.kind ?? 'file'}
         isFavorite={menuTarget?.item.isFavorite ?? false}
+        fileConversionStatus={menuTarget?.kind === 'file' ? menuTarget.item.conversionStatus : undefined}
         onAction={handleMenuAction}
         onClose={() => setMenuTarget(null)}
       />
@@ -235,23 +298,12 @@ export function FavoritesScreen(): ReactElement {
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
+  scrollContent: {},
   backButton: {
-    marginBottom: spacing.sm,
     alignSelf: 'flex-start',
   },
-  title: {
-    ...typography.display,
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-  },
+  title: {},
   empty: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginTop: spacing.xl,
     textAlign: 'center',
   },
 });

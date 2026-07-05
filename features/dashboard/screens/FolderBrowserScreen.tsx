@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
@@ -13,7 +13,7 @@ import { CategoriesSection } from '@/features/dashboard/components/CategoriesSec
 import { FilesSection } from '@/features/dashboard/components/FilesSection';
 import { EmptyLibraryState } from '@/features/dashboard/components/EmptyLibraryState';
 import { SearchResultsList } from '@/features/dashboard/components/SearchResultsList';
-import { NameEntrySheet } from '@/features/dashboard/components/NameEntrySheet';
+import { NameEntrySheet } from '@/components/ui/NameEntrySheet';
 import { ColorPickerSheet } from '@/features/dashboard/components/ColorPickerSheet';
 import {
   ActionMenuSheet,
@@ -31,6 +31,7 @@ import {
   selectFavoriteFolders,
   selectFavoriteFiles,
   sortFiles,
+  sortFolders,
 } from '@/store/librarySelectors';
 import {
   startImport,
@@ -43,7 +44,7 @@ import { generateThumbnail } from '@/services/conversion/thumbnailService';
 import { cleanupFiles } from '@/services/library/fileStorage';
 import { shareFile, shareFolder } from '@/services/library/shareService';
 import { SUPPORTED_MIME_TYPES, UnsupportedFormatError } from '@/utils/fileFormat';
-import { spacing } from '@/theme/spacing';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
 import type { FileEntity, FolderColor, FolderEntity } from '@/types/library';
 
 interface FolderBrowserScreenProps {
@@ -56,11 +57,14 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
   const { t } = useTranslation();
   const router = useRouter();
   const columns = useResponsiveColumns();
+  const tokens = useResponsiveTokens();
 
   const folders = useLibraryStore((state) => state.folders);
   const files = useLibraryStore((state) => state.files);
   const viewMode = useLibraryStore((state) => state.viewMode);
   const sortOption = useLibraryStore((state) => state.sortOption);
+  const folderViewMode = useLibraryStore((state) => state.folderViewMode);
+  const folderSortOption = useLibraryStore((state) => state.folderSortOption);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [createFolderVisible, setCreateFolderVisible] = useState(false);
@@ -75,8 +79,8 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
 
   const records = { folders, files };
   const childFolders = useMemo(
-    () => selectChildFolders(records, folderId),
-    [folders, files, folderId]
+    () => sortFolders(selectChildFolders(records, folderId), folderSortOption),
+    [folders, files, folderId, folderSortOption]
   );
   const childFiles = useMemo(
     () => sortFiles(selectChildFiles(records, folderId), sortOption),
@@ -212,6 +216,17 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
     [t]
   );
 
+  const handleRetry = useCallback((file: FileEntity) => {
+    if (file.conversionJobId) retryJob(file.conversionJobId);
+  }, []);
+  const handleCancel = useCallback((file: FileEntity) => {
+    if (file.conversionJobId) cancelJob(file.conversionJobId);
+  }, []);
+  const handleDismiss = useCallback((file: FileEntity) => {
+    if (file.conversionJobId) dismissJob(file.conversionJobId);
+    else useLibraryStore.getState().deleteFile(file.id);
+  }, []);
+
   const handleMenuAction = useCallback(
     (action: ActionMenuAction) => {
       setMenuTarget((current) => {
@@ -234,11 +249,20 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
           case 'delete':
             setDeleteTarget(current);
             break;
+          case 'retry':
+            if (current.kind === 'file') handleRetry(current.item);
+            break;
+          case 'cancel':
+            if (current.kind === 'file') handleCancel(current.item);
+            break;
+          case 'dismiss':
+            if (current.kind === 'file') handleDismiss(current.item);
+            break;
         }
         return null;
       });
     },
-    [handleShare]
+    [handleShare, handleRetry, handleCancel, handleDismiss]
   );
 
   const handleConfirmDelete = useCallback(() => {
@@ -253,27 +277,26 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
     setDeleteTarget(null);
   }, [deleteTarget]);
 
-  const handleRetry = useCallback((file: FileEntity) => {
-    if (file.conversionJobId) retryJob(file.conversionJobId);
-  }, []);
-  const handleCancel = useCallback((file: FileEntity) => {
-    if (file.conversionJobId) cancelJob(file.conversionJobId);
-  }, []);
-  const handleDismiss = useCallback((file: FileEntity) => {
-    if (file.conversionJobId) dismissJob(file.conversionJobId);
-    else useLibraryStore.getState().deleteFile(file.id);
-  }, []);
-
   return (
     <ScreenContainer fullBleed>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: tokens.spacing('lg'), paddingBottom: tokens.spacing('xxl') },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <DashboardTopBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onPressSettings={() => router.push(SETTINGS_ROUTE)}
           onPressCreateFolder={() => setCreateFolderVisible(true)}
           onPressCreateFile={() => setCreateFileVisible(true)}
+          onPressFavorites={() => router.push('/favorites')}
         />
+
+        <View style={{ height: tokens.spacing('xl') }} />
 
         {isSearching ? (
           <SearchResultsList
@@ -311,8 +334,12 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
               folders={childFolders}
               fileCountByFolderId={fileCountByFolderId}
               columns={columns}
+              viewMode={folderViewMode}
+              sortOption={folderSortOption}
               onOpenFolder={handleOpenFolder}
               onPressMenu={(folder) => setMenuTarget({ kind: 'folder', item: folder })}
+              onChangeViewMode={(mode) => useLibraryStore.getState().setFolderViewMode(mode)}
+              onChangeSortOption={(option) => useLibraryStore.getState().setFolderSortOption(option)}
             />
 
             <FilesSection
@@ -371,6 +398,7 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
         visible={menuTarget !== null}
         mode={menuTarget?.kind ?? 'file'}
         isFavorite={menuTarget?.item.isFavorite ?? false}
+        fileConversionStatus={menuTarget?.kind === 'file' ? menuTarget.item.conversionStatus : undefined}
         onAction={handleMenuAction}
         onClose={() => setMenuTarget(null)}
       />
@@ -386,8 +414,5 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
+  scrollContent: {},
 });

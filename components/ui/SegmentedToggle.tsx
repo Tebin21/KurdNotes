@@ -1,12 +1,12 @@
-import { useCallback } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import Animated from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { colors } from '@/theme/colors';
+import { iconSize } from '@/theme/iconSize';
 import { radius } from '@/theme/radius';
-import { pressSpring } from '@/animations/springConfig';
+import { usePressScale } from '@/animations/usePressScale';
+import { useTheme } from '@/providers/ThemeProvider';
+import type { ThemeColors } from '@/providers/ThemeProvider';
 
 export interface SegmentedToggleOption<T extends string> {
   value: T;
@@ -16,7 +16,7 @@ export interface SegmentedToggleOption<T extends string> {
 
 interface SegmentedToggleProps<T extends string> {
   value: T;
-  options: readonly [SegmentedToggleOption<T>, SegmentedToggleOption<T>];
+  options: readonly SegmentedToggleOption<T>[];
   onChange: (value: T) => void;
 }
 
@@ -25,13 +25,15 @@ export function SegmentedToggle<T extends string>({
   options,
   onChange,
 }: SegmentedToggleProps<T>): ReactElement {
+  const { colors } = useTheme();
   return (
-    <View style={styles.track}>
+    <View style={[styles.track, { backgroundColor: colors.surface }]}>
       {options.map((option) => (
         <SegmentButton
           key={option.value}
           option={option}
           active={option.value === value}
+          colors={colors}
           onPress={() => onChange(option.value)}
         />
       ))}
@@ -42,38 +44,29 @@ export function SegmentedToggle<T extends string>({
 function SegmentButton<T extends string>({
   option,
   active,
+  colors,
   onPress,
 }: {
   option: SegmentedToggleOption<T>;
   active: boolean;
+  colors: ThemeColors;
   onPress: () => void;
 }): ReactElement {
-  const scale = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-
-  const handlePressIn = useCallback(() => {
-    scale.value = withSpring(0.92, pressSpring);
-  }, [scale]);
-  const handlePressOut = useCallback(() => {
-    scale.value = withSpring(1, pressSpring);
-  }, [scale]);
-  const handlePress = useCallback(() => {
-    void Haptics.selectionAsync();
-    onPress();
-  }, [onPress]);
+  const { animatedStyle, onPressIn, onPressOut, onPress: handlePress } = usePressScale({ onPress });
 
   return (
     <Animated.View style={animatedStyle}>
       <Pressable
         onPress={handlePress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
         accessibilityRole="button"
         accessibilityState={{ selected: active }}
         accessibilityLabel={option.accessibilityLabel}
-        style={[styles.segment, active && styles.segmentActive]}
+        hitSlop={4}
+        style={[styles.segment, active && { backgroundColor: colors.background }]}
       >
-        <Icon name={option.icon} size={18} color={active ? colors.primary : colors.textSecondary} />
+        <Icon name={option.icon} size={iconSize.md} color={active ? colors.primary : colors.textSecondary} />
       </Pressable>
     </Animated.View>
   );
@@ -82,7 +75,6 @@ function SegmentButton<T extends string>({
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
     borderRadius: radius.full,
     padding: 4,
     gap: 4,
@@ -93,8 +85,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  segmentActive: {
-    backgroundColor: colors.background,
   },
 });

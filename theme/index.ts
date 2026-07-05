@@ -1,7 +1,12 @@
-export { colors } from './colors';
+export { colors, type ColorToken } from './colors';
 export { spacing } from './spacing';
 export { radius } from './radius';
 export { shadows } from './shadows';
+export { iconSize } from './iconSize';
+export type { IconSizeToken } from './iconSize';
 export { typography, fontFamily } from './typography';
-export { folderColors } from './folderColors';
+export { folderColors, resolveFolderColors, FOLDER_COLOR_TOKENS } from './folderColors';
 export type { FolderColorToken } from './folderColors';
+export { lightColors, darkColors } from './palettes';
+export { accentColors, ACCENT_COLOR_TOKENS, DEFAULT_ACCENT_COLOR } from './accentColors';
+export type { AccentColorToken } from './accentColors';

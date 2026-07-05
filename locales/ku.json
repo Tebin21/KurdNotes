@@ -31,12 +31,11 @@
       }
     },
     "auth": {
-      "title": "چوونەژوورەوە",
-      "email": "ئیمەیل",
-      "password": "وشەی نهێنی",
-      "login": "چوونەژوورەوە",
+      "heading": "بەخێربێیت",
+      "subtitle": "با تێکستەکانت ڕێکبخەین.",
       "google": "چوونەژوورەوە بە گووگڵ",
-      "apple": "چوونەژوورەوە بە ئەپڵ"
+      "apple": "چوونەژوورەوە بە ئەپڵ",
+      "terms": "بە بەردەوامبوون، ڕازیت لەسەر مەرج و یاسا و پاراستنی نهێنیمان."
     },
     "profile": {
       "title": "زانیاریی کەسیت",
@@ -56,20 +55,23 @@
   },
   "dashboard": {
     "topBar": {
-      "searchPlaceholder": "گەڕان بۆ فایلەکان...",
+      "searchPlaceholder": "گەڕان بۆ فایلەکان یان فۆڵدەرەکان...",
       "settings": "ڕێکخستنەکان",
       "createFolder": "دروستکردنی بوخچە",
-      "createFile": "دروستکردنی فایل"
+      "createFile": "دروستکردنی فایل",
+      "favorites": "دڵخوازەکان"
     },
     "importBanner": {
       "title": "هاوردەکردنی فایل",
-      "subtitle": "فایلە خوێندنەکانت باربکە",
-      "formats": "PDF, DOC, DOCX, PPT, PPTX, TXT, RTF, ODT",
+      "subtitle": "ئەو فایلانه ئادد بکه که دەتوانێ دەستکاری بکەیت .",
+      "formatsPrefix": "دەتوانی ئەمانەو زیاتر",
+      "formatsList": "PDF - WORD - DOCX - PPTX",
+      "formatsSuffix": "دابنێی.",
       "cta": "هاوردەکردنی فایل",
       "dragDrop": "فایلەکان ڕابکێشە و لێرە دایبنێ"
     },
     "categories": {
-      "title": "بوخچەکان",
+      "title": "فۆڵدەرەکان",
       "viewAll": "بینینی هەموو",
       "viewLess": "بینینی کەمتر",
       "fileCount_one": "{{count}} فایل",
@@ -164,10 +166,62 @@
     "openStub": {
       "title": "بەم زووانە",
       "message": "کردنەوە و دەستکاریکردنی PDF هێشتا بەردەست نییە."
+    }
+  },
+  "settings": {
+    "title": "ڕێکخستنەکان",
+    "sections": {
+      "preferences": "هەڵبژاردەکان",
+      "profile": "زانیاریی کەسی",
+      "about": "دەربارە",
+      "account": "هەژمار"
     },
-    "settingsPlaceholder": {
-      "title": "ڕێکخستنەکان",
-      "subtitle": "بەم زووانە"
+    "language": {
+      "label": "زمان"
+    },
+    "appearance": {
+      "label": "ڕووکار",
+      "light": "ڕووناک",
+      "dark": "تاریک",
+      "system": "سیستەم"
+    },
+    "accentColor": {
+      "label": "ڕەنگی سەرەکی",
+      "colors": {
+        "green": "سەوز",
+        "blue": "شین",
+        "purple": "مۆر",
+        "orange": "پرتەقاڵی",
+        "red": "سوور",
+        "teal": "شینی دەریایی",
+        "sky": "شینی ئاسمانی",
+        "pink": "پەمەیی",
+        "amber": "کەهرەبایی",
+        "indigo": "شینی تۆخ"
+      }
+    },
+    "displayName": {
+      "label": "ناوی نیشاندان",
+      "placeholder": "ناوت زیاد بکە",
+      "sheetTitle": "دەستکاریکردنی ناو",
+      "save": "پاشەکەوتکردن",
+      "cancel": "پاشگەزبوونەوە"
+    },
+    "about": {
+      "rowLabel": "دەربارەی کورد نۆتس",
+      "appName": "کورد نۆتس",
+      "version": "وەشانی {{version}}",
+      "description": "ئەپلیکەیشنێکی تایبەت بۆ تۆمارکردن و ڕێکخستنی بیرۆکەکانت، دروستکراوە بە شێوازێکی مۆدێرن و ئاسان بۆ خوێندکار و پیشەگەرانی کورد.",
+      "developer": "گەشەپێدەر: BexDre",
+      "copyright": "© {{year}} BexDre. هەموو مافەکان پارێزراون.",
+      "tagline": "دروستکراوە بە ❤️ لەلایەن BexDre"
+    },
+    "signOut": {
+      "label": "چوونەدەرەوە",
+      "confirmTitle": "دەچیتەدەرەوە؟",
+      "confirmMessage": "دەتوانیت هەر کاتێک بوێت دووبارە بچیتەژوورەوە. بوخچە و فایلەکانت لەسەر ئەم ئامێرە دەمێننەوە.",
+      "confirm": "چوونەدەرەوە",
+      "cancel": "پاشگەزبوونەوە"
     }
   }
 }

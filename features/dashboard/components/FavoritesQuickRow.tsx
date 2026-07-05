@@ -1,12 +1,15 @@
 import type { ReactElement } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { FolderCard } from '@/features/dashboard/components/FolderCard';
 import { PdfListRow } from '@/features/dashboard/components/PdfListRow';
-import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
+import { shadows } from '@/theme/shadows';
 import { typography } from '@/theme/typography';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
 import type { FolderEntity, FileEntity } from '@/types/library';
 
 interface FavoritesQuickRowProps {
@@ -19,8 +22,6 @@ interface FavoritesQuickRowProps {
   onPressFileMenu: (file: FileEntity) => void;
 }
 
-const CARD_WIDTH = 160;
-
 export function FavoritesQuickRow({
   folders,
   files,
@@ -31,27 +32,40 @@ export function FavoritesQuickRow({
   onPressFileMenu,
 }: FavoritesQuickRowProps): ReactElement | null {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
+  const tokens = useResponsiveTokens();
   const router = useRouter();
+
+  const cardWidth = Math.round(160 * tokens.scale);
+  const listItemWidth = Math.round(220 * tokens.scale);
 
   if (folders.length === 0 && files.length === 0) {
     return null;
   }
 
   return (
-    <View style={styles.section}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('dashboard.favorites.title')}</Text>
-        <Pressable onPress={() => router.push('/favorites')}>
-          <Text style={styles.seeAll}>{t('dashboard.favorites.seeAll')}</Text>
-        </Pressable>
+    <View style={[styles.section, { marginTop: tokens.spacing('xxl') }]}>
+      <View style={[styles.header, { marginBottom: tokens.spacing('md') }]}>
+        <Text
+          style={[styles.title, { color: colors.textPrimary, fontFamily: fontFamilyForToken('heading2') }]}
+        >
+          {t('dashboard.favorites.title')}
+        </Text>
+        <PressableScale onPress={() => router.push('/favorites')} hitSlop={12}>
+          <Text
+            style={[styles.seeAll, { color: colors.primary, fontFamily: fontFamilyForToken('bodySmall') }]}
+          >
+            {t('dashboard.favorites.seeAll')}
+          </Text>
+        </PressableScale>
       </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
+        contentContainerStyle={[styles.row, { gap: tokens.spacing('sm') }]}
       >
         {folders.map((folder) => (
-          <View key={folder.id} style={{ width: CARD_WIDTH }}>
+          <View key={folder.id} style={{ width: cardWidth }}>
             <FolderCard
               folder={folder}
               fileCount={fileCountByFolderId[folder.id] ?? 0}
@@ -61,7 +75,10 @@ export function FavoritesQuickRow({
           </View>
         ))}
         {files.map((file) => (
-          <View key={file.id} style={styles.listItem}>
+          <View
+            key={file.id}
+            style={[styles.listItem, { width: listItemWidth, backgroundColor: colors.background }, shadows.soft]}
+          >
             <PdfListRow
               file={file}
               onPress={() => onOpenFile(file)}
@@ -75,29 +92,20 @@ export function FavoritesQuickRow({
 }
 
 const styles = StyleSheet.create({
-  section: {
-    marginTop: spacing.xl,
-  },
+  section: {},
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
   },
   title: {
     ...typography.heading2,
-    color: colors.textPrimary,
   },
   seeAll: {
     ...typography.bodySmall,
-    color: colors.primary,
   },
-  row: {
-    gap: spacing.sm,
-  },
+  row: {},
   listItem: {
-    width: 220,
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: radius.xxl,
   },
 });

@@ -12,6 +12,8 @@ interface OnboardingState {
   advanceTo: (step: OnboardingStep) => void;
   setAuthChoice: (choice: AuthChoice) => void;
   setHasHydrated: (value: boolean) => void;
+  /** Sign-out only: unlike `advanceTo`, deliberately allowed to move the gate backwards. */
+  resetToAuth: () => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>()(
@@ -27,6 +29,7 @@ export const useOnboardingStore = create<OnboardingState>()(
         ),
       setAuthChoice: (choice) => set({ authChoice: choice }),
       setHasHydrated: (value) => set({ hasHydrated: value }),
+      resetToAuth: () => set({ furthestStep: 'auth', authChoice: null }),
     }),
     {
       name: STORAGE_KEYS.ONBOARDING,

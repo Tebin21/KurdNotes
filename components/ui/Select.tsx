@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { CenteredModal } from '@/components/ui/CenteredModal';
 import { Icon } from '@/components/ui/Icon';
-import { colors } from '@/theme/colors';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { iconSize } from '@/theme/iconSize';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography, fontFamily } from '@/theme/typography';
 import { quickFadeTiming } from '@/animations/springConfig';
 import { useRTL } from '@/hooks/useRTL';
+import { useTheme } from '@/providers/ThemeProvider';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -30,6 +31,7 @@ export function Select<T extends string>({
   options,
   onChange,
 }: SelectProps<T>): ReactElement {
+  const { colors, fontFamilyForToken, fontFamilyForWeight } = useTheme();
   const isRTL = useRTL();
   const [isOpen, setIsOpen] = useState(false);
   const hasValue = value !== null;
@@ -52,7 +54,6 @@ export function Select<T extends string>({
   }));
 
   const handleOpen = useCallback(() => {
-    void Haptics.selectionAsync();
     setIsOpen(true);
   }, []);
 
@@ -62,7 +63,6 @@ export function Select<T extends string>({
 
   const handleSelect = useCallback(
     (optionValue: T) => {
-      void Haptics.selectionAsync();
       onChange(optionValue);
       setIsOpen(false);
     },
@@ -71,35 +71,60 @@ export function Select<T extends string>({
 
   return (
     <>
-      <Pressable style={styles.wrapper} onPress={handleOpen}>
-        <Animated.Text style={[styles.label, labelStyle]}>{label}</Animated.Text>
+      <PressableScale
+        style={[styles.wrapper, { borderColor: colors.border, backgroundColor: colors.surface }]}
+        onPress={handleOpen}
+        accessibilityLabel={selected ? `${label}: ${selected.label}` : label}
+      >
+        <Animated.Text
+          style={[styles.label, { fontFamily: fontFamilyForWeight('medium') }, labelStyle]}
+        >
+          {label}
+        </Animated.Text>
         <View style={styles.row}>
-          <Text style={[styles.value, { textAlign: isRTL ? 'right' : 'left' }]}>
+          <Text
+            style={[
+              styles.value,
+              {
+                color: colors.textPrimary,
+                fontFamily: fontFamilyForToken('body'),
+                textAlign: isRTL ? 'right' : 'left',
+              },
+            ]}
+          >
             {selected?.label ?? ''}
           </Text>
           <Animated.View style={chevronStyle}>
             <Icon name="chevron-down" size={20} color={colors.textSecondary} />
           </Animated.View>
         </View>
-      </Pressable>
+      </PressableScale>
 
-      <BottomSheet visible={isOpen} onClose={handleClose}>
+      <CenteredModal visible={isOpen} onClose={handleClose}>
         {options.map((option) => {
           const isSelected = option.value === value;
           return (
-            <Pressable
+            <PressableScale
               key={option.value}
               onPress={() => handleSelect(option.value)}
               style={styles.optionRow}
             >
-              <Text style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
+              <Text
+                style={[
+                  styles.optionLabel,
+                  {
+                    color: isSelected ? colors.primary : colors.textPrimary,
+                    fontFamily: fontFamilyForToken('body'),
+                  },
+                ]}
+              >
                 {option.label}
               </Text>
-              {isSelected ? <Icon name="check" size={18} color={colors.primary} /> : null}
-            </Pressable>
+              {isSelected ? <Icon name="check" size={iconSize.md} color={colors.primary} /> : null}
+            </PressableScale>
           );
         })}
-      </BottomSheet>
+      </CenteredModal>
     </>
   );
 }
@@ -107,17 +132,15 @@ export function Select<T extends string>({
 const styles = StyleSheet.create({
   wrapper: {
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,
     paddingBottom: spacing.sm,
     marginBottom: spacing.md,
-    backgroundColor: colors.surface,
   },
   label: { position: 'absolute', start: spacing.md, fontFamily: fontFamily.medium },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  value: { ...typography.body, color: colors.textPrimary, flex: 1 },
+  value: { ...typography.body, flex: 1 },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -126,9 +149,5 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     ...typography.body,
-    color: colors.textPrimary,
-  },
-  optionLabelSelected: {
-    color: colors.primary,
   },
 });

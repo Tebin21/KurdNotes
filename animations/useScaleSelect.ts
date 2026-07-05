@@ -7,9 +7,15 @@ import {
   interpolateColor,
 } from 'react-native-reanimated';
 import { selectSpring, quickFadeTiming } from './springConfig';
-import { colors } from '@/theme/colors';
 
-export function useScaleSelect(isSelected: boolean) {
+interface ScaleSelectColors {
+  border: string;
+  primary: string;
+  primaryMuted: string;
+  background: string;
+}
+
+export function useScaleSelect(isSelected: boolean, colors: ScaleSelectColors) {
   const progress = useSharedValue(isSelected ? 1 : 0);
 
   useEffect(() => {

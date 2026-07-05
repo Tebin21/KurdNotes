@@ -1,20 +1,36 @@
 import { useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  interpolate,
+  ZoomIn,
+  ZoomOut,
+} from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
-import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { FavoriteBadge } from '@/components/ui/Badge';
-import { folderColors } from '@/theme/folderColors';
-import { colors } from '@/theme/colors';
+import { FolderGlyph } from '@/components/illustrations/FolderGlyph';
+import { iconSize } from '@/theme/iconSize';
 import { radius } from '@/theme/radius';
-import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
-import { pressSpring } from '@/animations/springConfig';
+import { typography, resolveDynamicFontFamily } from '@/theme/typography';
+import { usePressScale } from '@/animations/usePressScale';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
+import { lightenHex } from '@/utils/color';
 import type { FolderEntity } from '@/types/library';
+
+/**
+ * Figma's mock only traces the folder icon's exact two-tone pair for the
+ * green swatch (#3FAE5C body / #4FC06E tab); every other folder color
+ * derives its tab shade from the body via `lightenHex` instead.
+ */
+const FIGMA_TAB_OVERRIDES: Record<string, string> = {
+  '#3FAE5C': '#4FC06E',
+};
 
 interface FolderCardProps {
   folder: FolderEntity;
@@ -25,6 +41,12 @@ interface FolderCardProps {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/** Ratio derived from the existing type token (theme/typography.ts), not invented. */
+const NAME_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.fontSize;
+
+/** Settle time for the press-elevation halo, matched to the shared press-scale spring's feel. */
+const PRESS_ELEVATION_TIMING = { duration: 150 };
+
 export function FolderCard({
   folder,
   fileCount,
@@ -32,51 +54,120 @@ export function FolderCard({
   onPressMenu,
 }: FolderCardProps): ReactElement {
   const { t } = useTranslation();
-  const scale = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const { colors, folderColors, fontFamilyForToken } = useTheme();
+  const tokens = useResponsiveTokens();
+  const { animatedStyle, onPressIn, onPressOut, onPress: handlePress } = usePressScale({ onPress });
+
+  const elevation = useSharedValue(0);
+
+  /**
+   * Layers a second animated cue on top of the shared press-scale (same pattern
+   * `IconButton` uses for its opacity dip): a soft shadow/elevation halo that
+   * fades in on press, added to `Card`'s own static shadow rather than
+   * replacing it, so nothing doubles up at rest.
+   */
+  const elevationStyle = useAnimatedStyle(() => {
+    if (Platform.OS === 'android') {
+      return { elevation: interpolate(elevation.value, [0, 1], [0, 4]) };
+    }
+    if (Platform.OS === 'web') {
+      // `boxShadow` (web's shadow style) is a string and can't be interpolated by
+      // Reanimated, so the press-elevation halo is iOS/Android only; web keeps
+      // Card's static shadow.
+      return {};
+    }
+    return {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: interpolate(elevation.value, [0, 1], [0, 6]) },
+      shadowOpacity: interpolate(elevation.value, [0, 1], [0, 0.12]),
+      shadowRadius: interpolate(elevation.value, [0, 1], [0, 14]),
+    };
+  });
 
   const handlePressIn = useCallback(() => {
-    scale.value = withSpring(0.97, pressSpring);
-  }, [scale]);
+    onPressIn();
+    elevation.value = withTiming(1, PRESS_ELEVATION_TIMING);
+  }, [onPressIn, elevation]);
+
   const handlePressOut = useCallback(() => {
-    scale.value = withSpring(1, pressSpring);
-  }, [scale]);
-  const handlePress = useCallback(() => {
-    void Haptics.selectionAsync();
-    onPress();
-  }, [onPress]);
+    onPressOut();
+    elevation.value = withTiming(0, PRESS_ELEVATION_TIMING);
+  }, [onPressOut, elevation]);
 
   const palette = folderColors[folder.color];
+  const tabColor = FIGMA_TAB_OVERRIDES[palette.accent] ?? lightenHex(palette.accent, 0.18);
+  const iconWrapSize = Math.round(56 * tokens.scale);
+  const nameFontSize = tokens.fontSize('body');
+  const nameLineHeight = Math.round(nameFontSize * NAME_LINE_HEIGHT_RATIO);
+  /** Reclaims a sliver of width on the title's trailing edge (physically the
+   * left in RTL) so long Kurdish names truncate less; flips for LTR via the
+   * logical `marginEnd`, same token system as the rest of the card. */
+  const titleTrailingInset = -tokens.spacing('xs');
 
   return (
     <AnimatedPressable
       onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      style={animatedStyle}
+      accessibilityRole="button"
+      accessibilityLabel={folder.name}
+      style={[styles.pressable, animatedStyle, elevationStyle]}
     >
-      <Card style={styles.card}>
+      <Card
+        style={{
+          padding: tokens.spacing('md'),
+          backgroundColor: colors.background,
+        }}
+      >
         {folder.isFavorite ? (
-          <View style={styles.favoriteBadge}>
-            <FavoriteBadge size={18} />
-          </View>
+          <Animated.View
+            entering={ZoomIn.duration(200)}
+            exiting={ZoomOut.duration(150)}
+            style={[styles.favoriteBadge, { top: tokens.spacing('sm'), start: tokens.spacing('sm') }]}
+          >
+            <FavoriteBadge size={iconSize.md} />
+          </Animated.View>
         ) : null}
         <IconButton
-          name="more-horizontal"
+          name="more-vertical"
           variant="ghost"
           size={28}
-          iconSize={18}
+          iconSize={iconSize.md}
           onPress={onPressMenu}
           accessibilityLabel={t('dashboard.actionMenu.rename')}
-          style={styles.menuButton}
+          style={[styles.menuButton, { top: tokens.spacing('xs'), end: tokens.spacing('xs') }]}
         />
-        <View style={[styles.iconWrap, { backgroundColor: palette.tint }]}>
-          <Icon name="folder" size={26} color={palette.accent} />
+        <View style={[styles.iconWrap, { marginBottom: tokens.spacing('md') }]}>
+          <FolderGlyph size={iconWrapSize} bodyColor={palette.accent} tabColor={tabColor} />
         </View>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text
+          style={[
+            styles.name,
+            {
+              color: colors.textPrimary,
+              fontFamily: resolveDynamicFontFamily(folder.name, 'semiBold'),
+              fontSize: nameFontSize,
+              lineHeight: nameLineHeight,
+              height: nameLineHeight * 2,
+              marginEnd: titleTrailingInset,
+            },
+          ]}
+          numberOfLines={2}
+        >
           {folder.name}
         </Text>
-        <Text style={styles.count}>
+        <Text
+          style={[
+            styles.count,
+            {
+              color: colors.textSecondary,
+              fontFamily: fontFamilyForToken('caption'),
+              marginTop: tokens.spacing('sm'),
+              marginEnd: titleTrailingInset,
+            },
+          ]}
+          numberOfLines={1}
+        >
           {t('dashboard.categories.fileCount', { count: fileCount })}
         </Text>
       </Card>
@@ -85,37 +176,23 @@ export function FolderCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: spacing.md,
-    borderRadius: radius.xl,
+  pressable: {
+    borderRadius: radius.xxl,
   },
   favoriteBadge: {
     position: 'absolute',
-    top: spacing.sm,
-    start: spacing.sm,
     zIndex: 1,
   },
   menuButton: {
     position: 'absolute',
-    top: spacing.xs,
-    end: spacing.xs,
     zIndex: 1,
   },
   iconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
   },
-  name: {
-    ...typography.body,
-    color: colors.textPrimary,
-  },
+  name: {},
   count: {
     ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
   },
 });

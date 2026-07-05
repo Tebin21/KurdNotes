@@ -1,4 +1,4 @@
-import { DevSettings, I18nManager } from 'react-native';
+import { DevSettings, I18nManager, Platform } from 'react-native';
 import { reloadAppAsync } from 'expo';
 import type { LanguageCode } from '@/types/language';
 import { syncLanguage } from '@/services/i18n';
@@ -29,17 +29,26 @@ export function applyRtlIfNeeded(language: LanguageCode): boolean {
  */
 export function applyLanguage(language: LanguageCode): boolean {
   syncLanguage(language);
-  const reloadTriggered = applyRtlIfNeeded(language);
-  if (reloadTriggered) {
-    if (__DEV__) {
-      // reloadAppAsync doesn't recreate the native Activity inside Expo Go/dev
-      // clients, so a forced RTL flag never actually takes effect there.
-      // DevSettings.reload() is what the dev menu's own "Reload" uses, and
-      // does force a real Activity recreation.
-      DevSettings.reload(`language-${language}`);
-    } else {
-      void reloadAppAsync(`language-${language}`);
-    }
+  const mismatchFound = applyRtlIfNeeded(language);
+  if (!mismatchFound) {
+    return false;
   }
-  return reloadTriggered;
+  if (Platform.OS === 'web') {
+    // react-native-web's I18nManager flag is an in-memory-only polyfill (no
+    // native Activity to recreate, nothing persisted across a reload), so
+    // forceRTL above already takes effect on the next render. Reloading here
+    // would just re-detect the same "mismatch" after every reload — an
+    // infinite loop on boot for any user whose saved language is RTL.
+    return false;
+  }
+  if (__DEV__) {
+    // reloadAppAsync doesn't recreate the native Activity inside Expo Go/dev
+    // clients, so a forced RTL flag never actually takes effect there.
+    // DevSettings.reload() is what the dev menu's own "Reload" uses, and
+    // does force a real Activity recreation.
+    DevSettings.reload(`language-${language}`);
+  } else {
+    void reloadAppAsync(`language-${language}`);
+  }
+  return true;
 }

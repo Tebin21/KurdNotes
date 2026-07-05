@@ -1,13 +1,17 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import * as Haptics from 'expo-haptics';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { CenteredModal } from '@/components/ui/CenteredModal';
 import { Icon } from '@/components/ui/Icon';
-import { colors } from '@/theme/colors';
-import { spacing } from '@/theme/spacing';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { iconSize } from '@/theme/iconSize';
 import { typography } from '@/theme/typography';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
 import { SORT_OPTIONS, type SortOption } from '@/types/library';
+
+/** Ratio derived from the existing type token (theme/typography.ts), not invented. */
+const BODY_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.fontSize;
 
 interface SortMenuSheetProps {
   visible: boolean;
@@ -23,29 +27,46 @@ export function SortMenuSheet({
   onClose,
 }: SortMenuSheetProps): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken } = useTheme();
+  const tokens = useResponsiveTokens();
+
+  const labelFontSize = tokens.fontSize('body');
+  const labelLineHeight = Math.round(labelFontSize * BODY_LINE_HEIGHT_RATIO);
 
   return (
-    <BottomSheet visible={visible} onClose={onClose}>
+    <CenteredModal visible={visible} onClose={onClose}>
       {SORT_OPTIONS.map((option) => {
         const selected = option === value;
+        const label = t(`dashboard.files.sort.${option}`);
         return (
-          <Pressable
+          <PressableScale
             key={option}
             onPress={() => {
-              void Haptics.selectionAsync();
               onChange(option);
               onClose();
             }}
-            style={styles.row}
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
+            style={[styles.row, { paddingVertical: tokens.spacing('md') }]}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>
-              {t(`dashboard.files.sort.${option}`)}
+            <Text
+              style={[
+                styles.label,
+                {
+                  color: selected ? colors.primary : colors.textPrimary,
+                  fontFamily: fontFamilyForToken('body'),
+                  fontSize: labelFontSize,
+                  lineHeight: labelLineHeight,
+                },
+              ]}
+            >
+              {label}
             </Text>
-            {selected ? <Icon name="check" size={18} color={colors.primary} /> : null}
-          </Pressable>
+            {selected ? <Icon name="check" size={iconSize.md} color={colors.primary} /> : null}
+          </PressableScale>
         );
       })}
-    </BottomSheet>
+    </CenteredModal>
   );
 }
 
@@ -54,13 +75,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: spacing.md,
   },
-  label: {
-    ...typography.body,
-    color: colors.textPrimary,
-  },
-  labelSelected: {
-    color: colors.primary,
-  },
+  label: {},
 });

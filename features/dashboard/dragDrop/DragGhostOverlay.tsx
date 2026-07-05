@@ -2,16 +2,17 @@ import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useDragDropContext } from '@/features/dashboard/dragDrop/DragDropContext';
-import { colors } from '@/theme/colors';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { typography, resolveDynamicFontFamily } from '@/theme/typography';
+import { useTheme } from '@/providers/ThemeProvider';
 
 const GHOST_WIDTH = 140;
 
 /** Renders the label of the currently-lifted item, following the finger during a drag. */
 export function DragGhostOverlay(): ReactElement | null {
+  const { colors } = useTheme();
   const { liftedItem, ghostX, ghostY } = useDragDropContext();
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -23,8 +24,17 @@ export function DragGhostOverlay(): ReactElement | null {
   }
 
   return (
-    <Animated.View style={[styles.ghost, animatedStyle]} pointerEvents="none">
-      <Text style={styles.label} numberOfLines={1}>
+    <Animated.View
+      style={[styles.ghost, { backgroundColor: colors.background }, animatedStyle]}
+      pointerEvents="none"
+    >
+      <Text
+        style={[
+          styles.label,
+          { color: colors.textPrimary, fontFamily: resolveDynamicFontFamily(liftedItem.label, 'regular') },
+        ]}
+        numberOfLines={1}
+      >
         {liftedItem.label}
       </Text>
     </Animated.View>
@@ -40,13 +50,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.background,
     zIndex: 999,
     ...shadows.elevated,
   },
   label: {
     ...typography.bodySmall,
-    color: colors.textPrimary,
     textAlign: 'center',
   },
 });

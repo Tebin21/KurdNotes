@@ -88,3 +88,25 @@ export function sortFiles(files: FileEntity[], option: SortOption): FileEntity[]
       return sorted;
   }
 }
+
+/**
+ * Same sort menu as `sortFiles`, applied to folders. `largest`/`smallest`/
+ * `recentlyOpened` have no folder-side equivalent (no `sizeBytes` or
+ * `lastOpenedAt` on `FolderEntity`), so they fall through to the same
+ * unsorted-copy default `sortFiles` uses for unrecognized options.
+ */
+export function sortFolders(folders: FolderEntity[], option: SortOption): FolderEntity[] {
+  const sorted = [...folders];
+  switch (option) {
+    case 'recent':
+      return sorted.sort((a, b) => b.updatedAt - a.updatedAt);
+    case 'oldest':
+      return sorted.sort((a, b) => a.updatedAt - b.updatedAt);
+    case 'az':
+      return sorted.sort((a, b) => a.name.localeCompare(b.name));
+    case 'za':
+      return sorted.sort((a, b) => b.name.localeCompare(a.name));
+    default:
+      return sorted;
+  }
+}

@@ -1,85 +1,146 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon } from '@/components/ui/Icon';
-import { colors } from '@/theme/colors';
-import { radius } from '@/theme/radius';
-import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { useRTL } from '@/hooks/useRTL';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
+import { hexToRgba } from '@/utils/color';
 
 interface ImportBannerProps {
   onImport: () => void;
 }
 
+/** Ratios derived from the existing type tokens (theme/typography.ts), not invented. */
+const BODY_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.fontSize;
+const CAPTION_LINE_HEIGHT_RATIO = typography.caption.lineHeight / typography.caption.fontSize;
+const BUTTON_LINE_HEIGHT_RATIO = typography.button.lineHeight / typography.button.fontSize;
+
 export function ImportBanner({ onImport }: ImportBannerProps): ReactElement {
   const { t } = useTranslation();
+  const { colors, fontFamilyForToken, fontFamilyForWeight } = useTheme();
+  const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
+
+  const iconWrapSize = Math.round(60 * tokens.scale);
+  const iconWrapRadius = Math.round(iconWrapSize * 0.32);
+  const iconGlyphSize = Math.round(iconWrapSize * 0.5);
+
+  const dragDropFontSize = tokens.fontSize('body');
+  const dragDropLineHeight = Math.round(dragDropFontSize * BUTTON_LINE_HEIGHT_RATIO);
+  const subtitleFontSize = tokens.fontSize('body');
+  const subtitleLineHeight = Math.round(subtitleFontSize * BODY_LINE_HEIGHT_RATIO);
+  const formatsFontSize = tokens.fontSize('caption');
+  const formatsLineHeight = Math.round(formatsFontSize * CAPTION_LINE_HEIGHT_RATIO);
 
   return (
-    <Card style={styles.card}>
-      <View style={styles.row}>
-        <View style={styles.iconWrap}>
-          <Icon name="upload-cloud" size={28} color={colors.primary} />
+    <Card style={[styles.card, { padding: tokens.spacing('md') + tokens.spacing('xs') }]}>
+      <View
+        style={[
+          styles.row,
+          { flexDirection: isRTL ? 'row-reverse' : 'row', gap: tokens.spacing('md') },
+        ]}
+      >
+        <View
+          style={[
+            styles.iconWrap,
+            {
+              width: iconWrapSize,
+              height: iconWrapSize,
+              borderRadius: iconWrapRadius,
+              backgroundColor: colors.primaryMuted,
+            },
+          ]}
+        >
+          <Icon name="upload-cloud" size={iconGlyphSize} color={colors.primary} />
         </View>
-        <View style={styles.textBlock}>
-          <Text style={styles.title}>{t('dashboard.importBanner.title')}</Text>
-          <Text style={styles.subtitle}>{t('dashboard.importBanner.subtitle')}</Text>
-          <Text style={styles.formats}>{t('dashboard.importBanner.formats')}</Text>
-        </View>
-        <Button label={t('dashboard.importBanner.cta')} onPress={onImport} style={styles.button} />
+        <PressableScale
+          onPress={onImport}
+          style={[
+            styles.pill,
+            {
+              backgroundColor: hexToRgba(colors.primary, 0.73),
+              borderRadius: iconWrapRadius,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.pillLabel,
+              {
+                color: colors.textPrimary,
+                fontFamily: fontFamilyForToken('button'),
+                fontSize: dragDropFontSize,
+                lineHeight: dragDropLineHeight,
+              },
+            ]}
+            numberOfLines={2}
+          >
+            {t('dashboard.importBanner.dragDrop')}
+          </Text>
+        </PressableScale>
       </View>
-      <Pressable onPress={onImport} accessibilityRole="button">
-        <Text style={styles.dragDrop}>{t('dashboard.importBanner.dragDrop')}</Text>
-      </Pressable>
+      <Text
+        style={[
+          styles.subtitle,
+          {
+            color: colors.textPrimary,
+            fontFamily: fontFamilyForToken('body'),
+            fontSize: subtitleFontSize,
+            lineHeight: subtitleLineHeight,
+            marginTop: tokens.spacing('sm'),
+          },
+        ]}
+      >
+        {t('dashboard.importBanner.subtitle')}
+      </Text>
+      <Text
+        style={[
+          styles.formats,
+          {
+            color: colors.textSecondary,
+            fontFamily: fontFamilyForToken('caption'),
+            fontSize: formatsFontSize,
+            lineHeight: formatsLineHeight,
+            marginTop: tokens.spacing('xs'),
+          },
+        ]}
+      >
+        {t('dashboard.importBanner.formatsPrefix')}{' '}
+        <Text style={{ color: colors.textPrimary, fontFamily: fontFamilyForWeight('bold') }}>
+          {t('dashboard.importBanner.formatsList')}
+        </Text>{' '}
+        {t('dashboard.importBanner.formatsSuffix')}
+      </Text>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-  },
+  card: {},
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    flexWrap: 'wrap',
+    alignItems: 'stretch',
   },
   iconWrap: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primaryMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textBlock: {
+  pill: {
     flex: 1,
-    minWidth: 180,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
   },
-  title: {
-    ...typography.heading2,
-    color: colors.textPrimary,
+  pillLabel: {
+    textAlign: 'center',
   },
   subtitle: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginTop: 2,
+    textAlign: 'center',
   },
   formats: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-  },
-  button: {
-    minWidth: 140,
-  },
-  dragDrop: {
-    ...typography.bodySmall,
-    color: colors.primary,
     textAlign: 'center',
-    marginTop: spacing.md,
   },
 });

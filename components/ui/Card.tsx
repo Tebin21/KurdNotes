@@ -1,23 +1,25 @@
 import type { PropsWithChildren, ReactElement } from 'react';
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { colors } from '@/theme/colors';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { shadows } from '@/theme/shadows';
+import { useTheme } from '@/providers/ThemeProvider';
 
 interface CardProps extends PropsWithChildren {
   style?: StyleProp<ViewStyle>;
 }
 
 export function Card({ children, style }: CardProps): ReactElement {
-  return <View style={[styles.card, style]}>{children}</View>;
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.card, { backgroundColor: colors.background }, style]}>{children}</View>
+  );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xxl,
     padding: spacing.lg,
-    ...shadows.card,
+    ...shadows.soft,
   },
 });

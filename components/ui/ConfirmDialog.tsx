@@ -1,18 +1,16 @@
-import { useEffect } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { Text, View, StyleSheet } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import { colors } from '@/theme/colors';
-import { radius } from '@/theme/radius';
-import { spacing } from '@/theme/spacing';
+import { CenteredModal } from '@/components/ui/CenteredModal';
+import { useRTL } from '@/hooks/useRTL';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { rtlTextStyle } from '@/utils/rtl';
 import { typography } from '@/theme/typography';
-import { quickFadeTiming, selectSpring } from '@/animations/springConfig';
+import { useTheme } from '@/providers/ThemeProvider';
+
+/** Ratios derived from the existing type tokens (theme/typography.ts), not invented. */
+const HEADING2_LINE_HEIGHT_RATIO = typography.heading2.lineHeight / typography.heading2.fontSize;
+const BODY_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.fontSize;
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -34,96 +32,72 @@ export function ConfirmDialog({
   destructive = false,
   onConfirm,
   onCancel,
-}: ConfirmDialogProps): ReactElement | null {
-  const scale = useSharedValue(0.92);
-  const opacity = useSharedValue(0);
+}: ConfirmDialogProps): ReactElement {
+  const { colors, fontFamilyForToken } = useTheme();
+  const isRTL = useRTL();
+  const tokens = useResponsiveTokens();
 
-  useEffect(() => {
-    if (visible) {
-      scale.value = withSpring(1, selectSpring);
-      opacity.value = withTiming(1, quickFadeTiming);
-    }
-  }, [visible, scale, opacity]);
-
-  const cardStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ scale: scale.value }],
-  }));
-
-  if (!visible) {
-    return null;
-  }
+  const titleFontSize = tokens.fontSize('heading2');
+  const titleLineHeight = Math.round(titleFontSize * HEADING2_LINE_HEIGHT_RATIO);
+  const messageFontSize = tokens.fontSize('body');
+  const messageLineHeight = Math.round(messageFontSize * BODY_LINE_HEIGHT_RATIO);
 
   return (
-    <Modal
-      transparent
-      visible={visible}
-      animationType="none"
-      onRequestClose={onCancel}
-      statusBarTranslucent
-    >
-      <View style={styles.container}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
+    <CenteredModal visible={visible} onClose={onCancel} dismissAccessibilityLabel={cancelLabel}>
+      <Text
+        style={[
+          styles.title,
+          {
+            color: colors.textPrimary,
+            fontFamily: fontFamilyForToken('heading2'),
+            fontSize: titleFontSize,
+            lineHeight: titleLineHeight,
+            ...rtlTextStyle(isRTL),
+          },
+        ]}
+      >
+        {title}
+      </Text>
+      <Text
+        style={[
+          styles.message,
+          {
+            color: colors.textSecondary,
+            fontFamily: fontFamilyForToken('body'),
+            fontSize: messageFontSize,
+            lineHeight: messageLineHeight,
+            marginTop: tokens.spacing('sm'),
+            ...rtlTextStyle(isRTL),
+          },
+        ]}
+      >
+        {message}
+      </Text>
+      <View style={[styles.actions, { gap: tokens.spacing('sm'), marginTop: tokens.spacing('lg') }]}>
+        <Button
+          label={cancelLabel}
+          variant="secondary"
           onPress={onCancel}
-          accessibilityRole="button"
-          accessibilityLabel={cancelLabel}
+          style={styles.actionButton}
         />
-        <Animated.View style={[styles.card, cardStyle]}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
-          <View style={styles.actions}>
-            <Button
-              label={cancelLabel}
-              variant="secondary"
-              onPress={onCancel}
-              style={styles.actionButton}
-            />
-            <Button
-              label={confirmLabel}
-              variant="primary"
-              onPress={onConfirm}
-              style={[styles.actionButton, destructive ? styles.destructiveButton : undefined]}
-            />
-          </View>
-        </Animated.View>
+        <Button
+          label={confirmLabel}
+          variant="primary"
+          onPress={onConfirm}
+          style={[styles.actionButton, destructive ? { backgroundColor: colors.danger } : undefined]}
+        />
       </View>
-    </Modal>
+    </CenteredModal>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: colors.background,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-  },
-  title: {
-    ...typography.heading2,
-    color: colors.textPrimary,
-  },
-  message: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginTop: spacing.sm,
-  },
+  title: {},
+  message: {},
   actions: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.lg,
   },
   actionButton: {
     flex: 1,
-  },
-  destructiveButton: {
-    backgroundColor: colors.danger,
   },
 });

@@ -10,11 +10,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '@/theme/colors';
+import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
 
 const AnimatedView = Animated.createAnimatedComponent(View);
 
 export function WelcomeIllustration(): ReactElement {
+  const { colors } = useTheme();
+  const tokens = useResponsiveTokens();
   const drift = useSharedValue(0);
 
   useEffect(() => {
@@ -29,15 +32,24 @@ export function WelcomeIllustration(): ReactElement {
     transform: [{ translateY: drift.value * -16 }, { translateX: drift.value * 12 }],
   }));
 
+  const logoSize = Math.round(120 * tokens.scale);
+  const blobSize = Math.round(260 * tokens.scale);
+
   return (
-    <View style={styles.container} pointerEvents="none">
-      <AnimatedView style={[styles.blob, blobStyle]}>
+    <View style={[styles.container, { height: Math.round(220 * tokens.scale) }]} pointerEvents="none">
+      <AnimatedView
+        style={[
+          styles.blob,
+          { width: blobSize, height: blobSize, borderRadius: blobSize / 2 },
+          blobStyle,
+        ]}
+      >
         <LinearGradient
           colors={[colors.primaryMuted, 'transparent']}
           style={StyleSheet.absoluteFill}
         />
       </AnimatedView>
-      <Svg width={120} height={120} viewBox="0 0 120 120">
+      <Svg width={logoSize} height={logoSize} viewBox="0 0 120 120">
         <Defs>
           <SvgLinearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={colors.primary} />
@@ -63,12 +75,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
-    height: 220,
   },
   blob: {
     position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
   },
 });

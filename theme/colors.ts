@@ -3,9 +3,11 @@ export const colors = {
   primaryMuted: '#E6F5EE',
   secondary: '#FFFFFF',
   background: '#FFFFFF',
-  surface: '#F5F5F7',
+  surface: '#F2F2F4',
+  /** A touch darker than `surface` — for controls (icon buttons) that need to read as distinct from the page background. */
+  surfaceStrong: '#EDEDF0',
   textPrimary: '#1A1A1A',
-  textSecondary: '#6B6B6B',
+  textSecondary: '#8A8A8F',
   border: '#E5E5EA',
   successGlow: '#00C97733',
   disabled: '#C7C7CC',

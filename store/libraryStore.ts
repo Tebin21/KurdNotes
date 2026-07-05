@@ -25,6 +25,8 @@ interface LibraryState {
   files: Record<string, FileEntity>;
   viewMode: ViewMode;
   sortOption: SortOption;
+  folderViewMode: ViewMode;
+  folderSortOption: SortOption;
   hasHydrated: boolean;
 
   createFolder: (input: {
@@ -58,6 +60,8 @@ interface LibraryState {
 
   setViewMode: (mode: ViewMode) => void;
   setSortOption: (option: SortOption) => void;
+  setFolderViewMode: (mode: ViewMode) => void;
+  setFolderSortOption: (option: SortOption) => void;
   setHasHydrated: (value: boolean) => void;
 }
 
@@ -68,6 +72,8 @@ export const useLibraryStore = create<LibraryState>()(
       files: {},
       viewMode: 'grid',
       sortOption: 'recent',
+      folderViewMode: 'grid',
+      folderSortOption: 'recent',
       hasHydrated: false,
 
       createFolder: ({ parentId, name, color }) => {
@@ -258,6 +264,8 @@ export const useLibraryStore = create<LibraryState>()(
 
       setViewMode: (mode) => set({ viewMode: mode }),
       setSortOption: (option) => set({ sortOption: option }),
+      setFolderViewMode: (mode) => set({ folderViewMode: mode }),
+      setFolderSortOption: (option) => set({ folderSortOption: option }),
       setHasHydrated: (value) => set({ hasHydrated: value }),
     }),
     {
@@ -268,6 +276,8 @@ export const useLibraryStore = create<LibraryState>()(
         files: state.files,
         viewMode: state.viewMode,
         sortOption: state.sortOption,
+        folderViewMode: state.folderViewMode,
+        folderSortOption: state.folderSortOption,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

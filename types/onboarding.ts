@@ -10,4 +10,4 @@ export const ONBOARDING_STEPS = [
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
-export type AuthChoice = 'skipped' | 'submitted-ui-only' | null;
+export type AuthChoice = 'google' | 'apple' | 'skipped' | null;
