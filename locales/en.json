@@ -116,7 +116,6 @@
       "createFileTitle": "Create File",
       "renameFileTitle": "Rename File",
       "nameLabel": "Name",
-      "colorLabel": "Color",
       "create": "Create",
       "save": "Save",
       "cancel": "Cancel"
@@ -162,10 +161,6 @@
     "share": {
       "preparingZip": "Preparing folder for sharing…",
       "zipFailed": "Couldn't prepare this folder for sharing"
-    },
-    "openStub": {
-      "title": "Coming soon",
-      "message": "Opening and editing PDFs isn't available yet."
     }
   },
   "settings": {
@@ -223,5 +218,113 @@
       "confirm": "Sign Out",
       "cancel": "Cancel"
     }
+  },
+  "noteEditor": {
+    "backAccessibilityLabel": "Back"
+  },
+  "pdfWorkspace": {
+    "backAccessibilityLabel": "Back",
+    "notFound": "This file couldn't be found.",
+    "loadError": "This PDF couldn't be opened.",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "pageLabel": "Page {{number}}",
+    "enterEditMode": "Edit",
+    "enterReadMode": "Done",
+    "toggleToolbarDock": "Toggle toolbar position",
+    "undo": "Undo",
+    "redo": "Redo",
+    "tools": {
+      "pen": "Pen",
+      "highlighter": "Highlighter",
+      "eraser": "Eraser",
+      "lasso": "Select",
+      "text": "Text",
+      "shape": "Shapes",
+      "image": "Image"
+    },
+    "penSubtypes": {
+      "ballpoint": "Ballpoint",
+      "fountain": "Fountain",
+      "marker": "Marker"
+    },
+    "colors": {
+      "black": "Black",
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "yellow": "Yellow",
+      "pink": "Pink",
+      "orange": "Orange"
+    },
+    "thickness": "Thickness {{value}}",
+    "opacity": "Opacity {{value}}%",
+    "close": "Close",
+    "eraserModes": {
+      "object": "Object",
+      "stroke": "Stroke",
+      "pixel": "Pixel",
+      "partial": "Partial"
+    },
+    "layerActions": {
+      "title": "Selection",
+      "delete": "Delete",
+      "duplicate": "Duplicate",
+      "copy": "Copy",
+      "paste": "Paste",
+      "bringForward": "Forward",
+      "sendBack": "Backward",
+      "group": "Group",
+      "ungroup": "Ungroup"
+    },
+    "hexLabel": "Hex",
+    "toggleFavoriteColor": "Toggle favorite color",
+    "favoriteColor": "Favorite: {{color}}",
+    "recentColor": "Recent: {{color}}",
+    "toggleFavoritePenPreset": "Toggle favorite pen",
+    "favoritePenPreset": "Favorite {{subtype}} pen",
+    "textStyle": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "background": "Background",
+      "align": {
+        "start": "Align start",
+        "center": "Align center",
+        "end": "Align end"
+      },
+      "list": {
+        "none": "No list",
+        "bullet": "Bullet list",
+        "number": "Numbered list"
+      }
+    },
+    "shapeTypes": {
+      "rectangle": "Rectangle",
+      "roundedRectangle": "Rounded rectangle",
+      "circle": "Circle",
+      "ellipse": "Ellipse",
+      "triangle": "Triangle",
+      "diamond": "Diamond",
+      "arrow": "Arrow",
+      "polygon": "Polygon",
+      "star": "Star",
+      "heart": "Heart",
+      "cloud": "Cloud",
+      "speechBubble": "Speech bubble"
+    },
+    "freehandRecognition": "Freehand recognition",
+    "toggleFavoriteShape": "Toggle favorite shape",
+    "noFill": "No fill",
+    "fillColor": "Fill: {{color}}",
+    "imageInsertHint": "Tap on the page to insert an image.",
+    "imagePermissionDeniedTitle": "Photo access needed",
+    "imagePermissionDeniedBody": "Allow photo library access in Settings to insert images.",
+    "flipHorizontal": "Flip horizontal",
+    "flipVertical": "Flip vertical",
+    "cornerRadius": "Corner radius {{value}}",
+    "borderWidth": "Border {{value}}",
+    "toggleShadow": "Shadow"
   }
 }

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
 import { useRTL } from '@/hooks/useRTL';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { rtlTextStyle } from '@/utils/rtl';
 import { radius } from '@/theme/radius';
 import { typography, resolveFontFamily, resolveDynamicFontFamily } from '@/theme/typography';
 import { shadows } from '@/theme/shadows';
@@ -56,6 +57,7 @@ export function SearchBar({ value, onChangeText, height }: SearchBarProps): Reac
         styles.container,
         shadows.soft,
         {
+          direction: isRTL ? 'rtl' : 'ltr',
           height: resolvedHeight,
           minWidth: 96,
           gap: tokens.spacing('sm'),
@@ -80,7 +82,7 @@ export function SearchBar({ value, onChangeText, height }: SearchBarProps): Reac
             color: colors.textPrimary,
             fontFamily: inputFontFamily,
             fontSize: tokens.fontSize('body'),
-            textAlign: isRTL ? 'right' : 'left',
+            ...rtlTextStyle(isRTL),
           },
         ]}
         returnKeyType="search"

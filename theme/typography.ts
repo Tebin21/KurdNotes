@@ -70,6 +70,29 @@ export function resolveTypographyFontFamily(token: TypographyToken, isKurdish: b
 }
 
 /**
+ * Jana's diacritics and joined Arabic-script letterforms need more vertical
+ * headroom than BaticaSans's Latin metrics at the same pixel fontSize.
+ * Starting values — confirm against real Jana rendering.
+ */
+const KURDISH_LINE_HEIGHT_RATIO: Partial<Record<TypographyToken, number>> = {
+  body: 1.68, // was 1.5 (24/16) for Latin
+  caption: 1.48, // was 1.333 (16/12) for Latin
+};
+
+/**
+ * Line-height ratio for a text block. Pass `isKurdishScript` using whichever
+ * signal already decided that block's font family: `containsKurdishScript(text)`
+ * for user-generated names (matches `resolveDynamicFontFamily`), or the app's
+ * `isKurdish` flag for translated UI text (matches `resolveTypographyFontFamily`/
+ * `fontFamilyForToken`). Never `isRTL` — layout direction and rendered script
+ * are independent (a Kurdish-app user can name a folder in Latin script).
+ */
+export function getLineHeightRatio(token: TypographyToken, isKurdishScript: boolean): number {
+  const latinRatio = typography[token].lineHeight / typography[token].fontSize;
+  return isKurdishScript ? (KURDISH_LINE_HEIGHT_RATIO[token] ?? latinRatio) : latinRatio;
+}
+
+/**
  * Script-based resolution for user-generated text (folder/file names) that isn't
  * tied to the app's selected language — inspects the actual string instead.
  */

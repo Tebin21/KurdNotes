@@ -2,6 +2,7 @@ import { DevSettings, I18nManager, Platform } from 'react-native';
 import { reloadAppAsync } from 'expo';
 import type { LanguageCode } from '@/types/language';
 import { syncLanguage } from '@/services/i18n';
+import { markReloadStart } from '@/services/perf/languageSwitchPerf';
 
 export function getExpectedRTL(language: LanguageCode): boolean {
   return language === 'ku';
@@ -41,6 +42,7 @@ export function applyLanguage(language: LanguageCode): boolean {
     // infinite loop on boot for any user whose saved language is RTL.
     return false;
   }
+  markReloadStart();
   if (__DEV__) {
     // reloadAppAsync doesn't recreate the native Activity inside Expo Go/dev
     // clients, so a forced RTL flag never actually takes effect there.

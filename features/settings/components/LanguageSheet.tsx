@@ -12,6 +12,7 @@ import { typography, resolveDynamicFontFamily } from '@/theme/typography';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useSettingsStore } from '@/store/settingsStore';
 import { applyLanguage } from '@/services/rtl';
+import { markSwitchStart, reportSwitchDuration } from '@/services/perf/languageSwitchPerf';
 import type { LanguageCode } from '@/types/language';
 
 /** Ratios derived from the existing type tokens (theme/typography.ts), not invented. */
@@ -31,7 +32,7 @@ const LANGUAGES: { code: LanguageCode; labelKey: string }[] = [
 /**
  * ku<->en always flips RTL direction, and RN's I18nManager architecturally
  * requires a native reload to fully mirror every view — see services/rtl.ts.
- * The reload happens automatically here (masked by RtlBootGate's splash
+ * The reload happens automatically here (masked by BootGate's splash
  * hold); this sheet applies the preference immediately rather than
  * promising a flicker-free instant switch, which the platform can't do.
  */
@@ -49,9 +50,11 @@ export function LanguageSheet({ visible, onClose }: LanguageSheetProps): ReactEl
   const labelLineHeight = Math.round(labelFontSize * BODY_LINE_HEIGHT_RATIO);
 
   const handleSelect = (code: LanguageCode) => {
+    const switchStart = markSwitchStart();
     setLanguage(code);
     const reloadTriggered = applyLanguage(code);
     if (!reloadTriggered) {
+      reportSwitchDuration(switchStart);
       onClose();
     }
   };
@@ -68,6 +71,7 @@ export function LanguageSheet({ visible, onClose }: LanguageSheetProps): ReactEl
             lineHeight: titleLineHeight,
             marginBottom: tokens.spacing('md'),
             ...rtlTextStyle(isRTL),
+            alignSelf: isRTL ? 'flex-end' : 'flex-start',
           },
         ]}
       >
@@ -82,7 +86,10 @@ export function LanguageSheet({ visible, onClose }: LanguageSheetProps): ReactEl
             onPress={() => handleSelect(code)}
             accessibilityLabel={label}
             accessibilityState={{ selected: isSelected }}
-            style={[styles.row, { paddingVertical: tokens.spacing('md') }]}
+            style={[
+              styles.row,
+              { direction: isRTL ? 'rtl' : 'ltr', paddingVertical: tokens.spacing('md') },
+            ]}
           >
             <Text
               style={[

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="14f4fb34-a223-4e02-b537-ca550eb5472a" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/app/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/proguard-rules.pro" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/androidTest/java/com/example/kurdnotes/ExampleInstrumentedTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/AndroidManifest.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/drawable/ic_launcher_background.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/drawable/ic_launcher_foreground.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-hdpi/ic_launcher.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-mdpi/ic_launcher.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-xhdpi/ic_launcher.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/values-night/themes.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/values/colors.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/values/strings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/values/themes.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/xml/backup_rules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/main/res/xml/data_extraction_rules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/src/test/java/com/example/kurdnotes/ExampleUnitTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gradle/libs.versions.toml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.jar" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gradlew" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gradlew.bat" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/local.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/settings.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/settings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app.json" beforeDir="false" afterPath="$PROJECT_DIR$/app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/_layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/_layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/Badge.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/Badge.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/Button.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/Button.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/CenteredModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/CenteredModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/ConfirmDialog.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/ConfirmDialog.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/Icon.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/Icon.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/NameEntrySheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/NameEntrySheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/SegmentedToggle.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/SegmentedToggle.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/ui/Select.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/components/ui/Select.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/constants/storageKeys.ts" beforeDir="false" afterPath="$PROJECT_DIR$/constants/storageKeys.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/ActionMenuSheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/ActionMenuSheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/Breadcrumbs.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/Breadcrumbs.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/CategoriesSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/CategoriesSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/ColorPickerSheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/ColorPickerSheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/ColorSwatchPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/ColorSwatchPicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/DashboardTopBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/DashboardTopBar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/EmptyLibraryState.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/EmptyLibraryState.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/FavoritesQuickRow.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/FilesSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/FilesSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/FolderCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/FolderCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/FolderListRow.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/FolderListRow.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/ImportBanner.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/ImportBanner.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/PdfCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/PdfCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/PdfListRow.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/PdfListRow.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/ResponsiveGrid.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/ResponsiveGrid.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/SearchBar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/SearchBar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/SearchResultsList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/SearchResultsList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/components/SortMenuSheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/components/SortMenuSheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/hooks/usePdfCardPresentation.ts" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/hooks/usePdfCardPresentation.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/screens/FavoritesScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/screens/FavoritesScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/screens/FolderBrowserScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/screens/FolderBrowserScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/dashboard/utils/routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/features/dashboard/utils/routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/notes/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/features/notes/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/onboarding/components/LanguageOptionButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/onboarding/components/LanguageOptionButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/onboarding/screens/AboutScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/onboarding/screens/AboutScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/onboarding/screens/LanguageSelectionScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/onboarding/screens/LanguageSelectionScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/settings/components/AccentColorPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/settings/components/AccentColorPicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/settings/components/AccentColorSheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/settings/components/AccentColorSheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/features/settings/components/LanguageSheet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/features/settings/components/LanguageSheet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/locales/en.json" beforeDir="false" afterPath="$PROJECT_DIR$/locales/en.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/locales/ku.json" beforeDir="false" afterPath="$PROJECT_DIR$/locales/ku.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/providers/AppProviders.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/providers/AppProviders.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/providers/LibraryBootGate.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/providers/RtlBootGate.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/conversion/registry.ts" beforeDir="false" afterPath="$PROJECT_DIR$/services/conversion/registry.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/library/fileStorage.ts" beforeDir="false" afterPath="$PROJECT_DIR$/services/library/fileStorage.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/rtl.ts" beforeDir="false" afterPath="$PROJECT_DIR$/services/rtl.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/store/conversionJobsStore.ts" beforeDir="false" afterPath="$PROJECT_DIR$/store/conversionJobsStore.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/store/libraryStore.ts" beforeDir="false" afterPath="$PROJECT_DIR$/store/libraryStore.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/store/settingsStore.ts" beforeDir="false" afterPath="$PROJECT_DIR$/store/settingsStore.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/theme/typography.ts" beforeDir="false" afterPath="$PROJECT_DIR$/theme/typography.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/types/library.ts" beforeDir="false" afterPath="$PROJECT_DIR$/types/library.ts" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[LocalEmulator::path=C:\Users\Tebin_PC\.android\avd\Medium_Tablet.avd]" />
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="KURD NOTES" type="f1a62948:ProjectNode" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GradleScriptDefinitionsStorage" workingDir="$PROJECT_DIR$" gradleHome="C:\Users\Tebin_PC\.gradle\wrapper\dists\gradle-9.3.1-bin\23ovyewtku6u96viwx3xl3oks\gradle-9.3.1" javaHome="C:\Program Files\Android\Android Studio\jbr" gradleVersion="9.3.1" />
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
+  <component name="ProjectId" id="3GMR0prLMS10URpAV8wyDYzK6Si" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Android App.app.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "settings.editor.selected.configurable": "AndroidSdkUpdater"
+  }
+}]]></component>
+  <component name="RunManager">
+    <configuration name="app" type="AndroidRunConfigurationType" factoryName="Android App" activateToolWindowBeforeRun="false">
+      <module name="KURD_NOTES.app" />
+      <option name="ANDROID_RUN_CONFIGURATION_SCHEMA_VERSION" value="1" />
+      <option name="DEPLOY" value="true" />
+      <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
+      <option name="DEPLOY_AS_INSTANT" value="false" />
+      <option name="ARTIFACT_NAME" value="" />
+      <option name="PM_INSTALL_OPTIONS" value="" />
+      <option name="ALL_USERS" value="false" />
+      <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
+      <option name="ALLOW_ASSUME_VERIFIED" value="false" />
+      <option name="CLEAR_APP_STORAGE" value="false" />
+      <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
+      <option name="ACTIVITY_EXTRA_FLAGS" value="" />
+      <option name="MODE" value="default_activity" />
+      <option name="RESTORE_ENABLED" value="false" />
+      <option name="RESTORE_FILE" value="" />
+      <option name="RESTORE_FRESH_INSTALL_ONLY" value="false" />
+      <option name="CLEAR_LOGCAT" value="false" />
+      <option name="SHOW_LOGCAT_AUTOMATICALLY" value="false" />
+      <option name="TARGET_SELECTION_MODE" value="DEVICE_AND_SNAPSHOT_COMBO_BOX" />
+      <option name="DEBUGGER_TYPE" value="Auto" />
+      <Auto>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+        <option name="DEBUG_SANDBOX_SDK" value="false" />
+      </Auto>
+      <Hybrid>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+        <option name="DEBUG_SANDBOX_SDK" value="false" />
+      </Hybrid>
+      <Java>
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+        <option name="DEBUG_SANDBOX_SDK" value="false" />
+      </Java>
+      <Native>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+        <option name="DEBUG_SANDBOX_SDK" value="false" />
+      </Native>
+      <Profilers>
+        <option name="ADVANCED_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Sample (legacy)" />
+        <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
+        <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
+      </Profilers>
+      <option name="DEEP_LINK" value="" />
+      <option name="ACTIVITY" value="" />
+      <option name="ACTIVITY_CLASS" value="" />
+      <option name="SEARCH_ACTIVITY_IN_GLOBAL_SCOPE" value="false" />
+      <option name="SKIP_ACTIVITY_VALIDATION" value="false" />
+      <method v="2">
+        <option name="Android.Gradle.BeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="14f4fb34-a223-4e02-b537-ca550eb5472a" name="Changes" comment="" />
+      <created>1783779231088</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1783779231088</updated>
+    </task>
+    <servers />
+  </component>
+</project>

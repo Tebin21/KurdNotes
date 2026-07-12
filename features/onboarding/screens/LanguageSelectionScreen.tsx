@@ -10,6 +10,7 @@ import { LanguageOptionButton } from '@/features/onboarding/components/LanguageO
 import { useSettingsStore } from '@/store/settingsStore';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { applyLanguage } from '@/services/rtl';
+import { markSwitchStart, reportSwitchDuration } from '@/services/perf/languageSwitchPerf';
 import { quickFadeTiming } from '@/animations/springConfig';
 import { typography } from '@/theme/typography';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
@@ -37,10 +38,12 @@ export function LanguageSelectionScreen(): ReactElement {
 
   const handleContinue = useCallback(() => {
     if (!selected) return;
+    const switchStart = markSwitchStart();
     setLanguage(selected);
     advanceTo('about');
     const reloadTriggered = applyLanguage(selected);
     if (!reloadTriggered) {
+      reportSwitchDuration(switchStart);
       router.replace('/about');
     }
   }, [selected, setLanguage, advanceTo, router]);

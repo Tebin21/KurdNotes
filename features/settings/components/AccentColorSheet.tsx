@@ -45,6 +45,7 @@ export function AccentColorSheet({ visible, onClose }: AccentColorSheetProps): R
             lineHeight: titleLineHeight,
             marginBottom: tokens.spacing('md'),
             ...rtlTextStyle(isRTL),
+            alignSelf: isRTL ? 'flex-end' : 'flex-start',
           },
         ]}
       >

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,6 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { DashboardTopBar } from '@/features/dashboard/components/DashboardTopBar';
 import { Breadcrumbs } from '@/features/dashboard/components/Breadcrumbs';
 import { ImportBanner } from '@/features/dashboard/components/ImportBanner';
-import { FavoritesQuickRow } from '@/features/dashboard/components/FavoritesQuickRow';
 import { CategoriesSection } from '@/features/dashboard/components/CategoriesSection';
 import { FilesSection } from '@/features/dashboard/components/FilesSection';
 import { EmptyLibraryState } from '@/features/dashboard/components/EmptyLibraryState';
@@ -22,14 +21,19 @@ import {
 import { ConfirmDeleteDialog } from '@/features/dashboard/components/ConfirmDeleteDialog';
 import { useResponsiveColumns } from '@/features/dashboard/hooks/useResponsiveColumns';
 import { useLibrarySearch } from '@/features/dashboard/hooks/useLibrarySearch';
-import { getFolderRoute, HOME_ROUTE, SETTINGS_ROUTE } from '@/features/dashboard/utils/routes';
+import {
+  getFolderRoute,
+  getNoteEditorRoute,
+  getPdfWorkspaceRoute,
+  HOME_ROUTE,
+  FAVORITES_ROUTE,
+  SETTINGS_ROUTE,
+} from '@/features/dashboard/utils/routes';
 import { useLibraryStore } from '@/store/libraryStore';
 import {
   selectAncestors,
   selectChildFolders,
   selectChildFiles,
-  selectFavoriteFolders,
-  selectFavoriteFiles,
   sortFiles,
   sortFolders,
 } from '@/store/librarySelectors';
@@ -39,12 +43,12 @@ import {
   cancelJob,
   dismissJob,
 } from '@/services/conversion/conversionQueue';
-import { createBlankPdf } from '@/services/conversion/createBlankPdf';
-import { generateThumbnail } from '@/services/conversion/thumbnailService';
-import { cleanupFiles } from '@/services/library/fileStorage';
+import { cleanupFiles, saveNoteContent } from '@/services/library/fileStorage';
 import { shareFile, shareFolder } from '@/services/library/shareService';
 import { SUPPORTED_MIME_TYPES, UnsupportedFormatError } from '@/utils/fileFormat';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useTheme } from '@/providers/ThemeProvider';
+import { ACCENT_TO_FOLDER_COLOR } from '@/theme/accentToFolderColor';
 import type { FileEntity, FolderColor, FolderEntity } from '@/types/library';
 
 interface FolderBrowserScreenProps {
@@ -52,12 +56,15 @@ interface FolderBrowserScreenProps {
 }
 
 type LibraryTarget = { kind: 'folder'; item: FolderEntity } | { kind: 'file'; item: FileEntity };
+type MenuFollowUpAction = 'rename' | 'changeColor' | 'delete';
 
 export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
   const columns = useResponsiveColumns();
   const tokens = useResponsiveTokens();
+  const { accentColor } = useTheme();
+  const defaultFolderColor = ACCENT_TO_FOLDER_COLOR[accentColor];
 
   const folders = useLibraryStore((state) => state.folders);
   const files = useLibraryStore((state) => state.files);
@@ -73,6 +80,9 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
   const [colorTarget, setColorTarget] = useState<FolderEntity | null>(null);
   const [menuTarget, setMenuTarget] = useState<LibraryTarget | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LibraryTarget | null>(null);
+  const pendingMenuFollowUpRef = useRef<{ action: MenuFollowUpAction; target: LibraryTarget } | null>(
+    null
+  );
 
   const searchResults = useLibrarySearch(searchQuery);
   const isSearching = searchQuery.trim().length > 0;
@@ -90,9 +100,6 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
     () => selectAncestors(records, folderId),
     [folders, files, folderId]
   );
-  const favoriteFolders = useMemo(() => selectFavoriteFolders(records), [folders, files]);
-  const favoriteFiles = useMemo(() => selectFavoriteFiles(records), [folders, files]);
-
   const fileCountByFolderId = useMemo(() => {
     const map: Record<string, number> = {};
     for (const file of Object.values(files)) {
@@ -105,8 +112,7 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
 
   const isRoot = folderId === null;
   const isEmpty = childFolders.length === 0 && childFiles.length === 0;
-  const showEmptyState =
-    isEmpty && (!isRoot || (favoriteFolders.length === 0 && favoriteFiles.length === 0));
+  const showEmptyState = isEmpty;
 
   const handleOpenFolder = useCallback(
     (id: string) => {
@@ -119,9 +125,13 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
     (file: FileEntity) => {
       if (file.conversionStatus !== 'succeeded') return;
       useLibraryStore.getState().markFileOpened(file.id);
-      Alert.alert(t('dashboard.openStub.title'), t('dashboard.openStub.message'));
+      if (file.sourceFormat === 'note') {
+        router.push(getNoteEditorRoute(file.id));
+        return;
+      }
+      router.push(getPdfWorkspaceRoute(file.id));
     },
-    [t]
+    [router]
   );
 
   const handleImport = useCallback(async () => {
@@ -143,43 +153,21 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
   }, [folderId, t]);
 
   const handleCreateFolder = useCallback(
-    (name: string, color?: FolderColor) => {
-      useLibraryStore
-        .getState()
-        .createFolder({ parentId: folderId, name, color: color ?? 'green' });
+    (name: string) => {
+      useLibraryStore.getState().createFolder({ parentId: folderId, name, color: defaultFolderColor });
       setCreateFolderVisible(false);
     },
-    [folderId]
+    [folderId, defaultFolderColor]
   );
 
   const handleCreateFile = useCallback(
-    async (name: string) => {
+    (name: string) => {
       setCreateFileVisible(false);
-      const file = useLibraryStore
-        .getState()
-        .createFile({ parentId: folderId, name, sourceFormat: 'pdf' });
-      useLibraryStore
-        .getState()
-        .updateFileConversionResult(file.id, { conversionStatus: 'converting' });
-      try {
-        const result = await createBlankPdf(file.id);
-        useLibraryStore.getState().updateFileConversionResult(file.id, {
-          conversionStatus: 'succeeded',
-          pdfUri: result.uri,
-          sizeBytes: result.sizeBytes,
-        });
-        try {
-          await generateThumbnail(file.id, result.uri);
-        } catch {
-          // Non-fatal — falls back to the generic PDF glyph.
-        }
-      } catch {
-        useLibraryStore
-          .getState()
-          .updateFileConversionResult(file.id, { conversionStatus: 'failed' });
-      }
+      const file = useLibraryStore.getState().createNoteFile({ parentId: folderId, name });
+      saveNoteContent(file.id, '');
+      router.push(getNoteEditorRoute(file.id));
     },
-    [folderId]
+    [folderId, router]
   );
 
   const handleRenameSubmit = useCallback(
@@ -233,10 +221,9 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
         if (!current) return null;
         switch (action) {
           case 'rename':
-            setRenameTarget(current);
-            break;
           case 'changeColor':
-            if (current.kind === 'folder') setColorTarget(current.item);
+          case 'delete':
+            pendingMenuFollowUpRef.current = { action, target: current };
             break;
           case 'favorite':
             if (current.kind === 'folder')
@@ -245,9 +232,6 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
             break;
           case 'share':
             void handleShare(current);
-            break;
-          case 'delete':
-            setDeleteTarget(current);
             break;
           case 'retry':
             if (current.kind === 'file') handleRetry(current.item);
@@ -264,6 +248,25 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
     },
     [handleShare, handleRetry, handleCancel, handleDismiss]
   );
+
+  // Runs only once ActionMenuSheet's native Modal has actually unmounted,
+  // so its closing Modal never overlaps with the next sheet's Modal.
+  const handleMenuHidden = useCallback(() => {
+    const pending = pendingMenuFollowUpRef.current;
+    pendingMenuFollowUpRef.current = null;
+    if (!pending) return;
+    switch (pending.action) {
+      case 'rename':
+        setRenameTarget(pending.target);
+        break;
+      case 'changeColor':
+        if (pending.target.kind === 'folder') setColorTarget(pending.target.item);
+        break;
+      case 'delete':
+        setDeleteTarget(pending.target);
+        break;
+    }
+  }, []);
 
   const handleConfirmDelete = useCallback(() => {
     if (!deleteTarget) return;
@@ -293,10 +296,10 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
           onPressSettings={() => router.push(SETTINGS_ROUTE)}
           onPressCreateFolder={() => setCreateFolderVisible(true)}
           onPressCreateFile={() => setCreateFileVisible(true)}
-          onPressFavorites={() => router.push('/favorites')}
+          onPressFavorites={() => router.push(FAVORITES_ROUTE)}
         />
 
-        <View style={{ height: tokens.spacing('xl') }} />
+        <View style={{ height: Math.round(tokens.spacing('lg') * 0.8) }} />
 
         {isSearching ? (
           <SearchResultsList
@@ -317,18 +320,6 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
             ) : null}
 
             {isRoot ? <ImportBanner onImport={handleImport} /> : null}
-
-            {isRoot ? (
-              <FavoritesQuickRow
-                folders={favoriteFolders}
-                files={favoriteFiles}
-                fileCountByFolderId={fileCountByFolderId}
-                onOpenFolder={handleOpenFolder}
-                onOpenFile={handleOpenFile}
-                onPressFolderMenu={(folder) => setMenuTarget({ kind: 'folder', item: folder })}
-                onPressFileMenu={(file) => setMenuTarget({ kind: 'file', item: file })}
-              />
-            ) : null}
 
             <CategoriesSection
               folders={childFolders}
@@ -365,7 +356,6 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
         visible={createFolderVisible}
         title={t('dashboard.nameEntry.createFolderTitle')}
         submitLabel={t('dashboard.nameEntry.create')}
-        showColorPicker
         onSubmit={handleCreateFolder}
         onClose={() => setCreateFolderVisible(false)}
       />
@@ -390,7 +380,7 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
       />
       <ColorPickerSheet
         visible={colorTarget !== null}
-        initialColor={colorTarget?.color ?? 'green'}
+        initialColor={colorTarget?.color ?? defaultFolderColor}
         onSubmit={handleColorSubmit}
         onClose={() => setColorTarget(null)}
       />
@@ -401,6 +391,7 @@ export function FolderBrowserScreen({ folderId }: FolderBrowserScreenProps): Rea
         fileConversionStatus={menuTarget?.kind === 'file' ? menuTarget.item.conversionStatus : undefined}
         onAction={handleMenuAction}
         onClose={() => setMenuTarget(null)}
+        onHidden={handleMenuHidden}
       />
       <ConfirmDeleteDialog
         visible={deleteTarget !== null}

@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
 
 interface ResponsiveGridProps<T> {
   data: T[];
@@ -25,10 +26,11 @@ export function ResponsiveGrid<T>({
   gutter: gutterProp,
 }: ResponsiveGridProps<T>): ReactElement {
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
   const gutter = gutterProp ?? tokens.spacing('xs');
   const widthPercent = 100 / columns;
   return (
-    <View style={[styles.wrap, { marginHorizontal: -gutter }]}>
+    <View style={[styles.wrap, { direction: isRTL ? 'rtl' : 'ltr', marginHorizontal: -gutter }]}>
       {data.map((item) => (
         <View
           key={keyExtractor(item)}

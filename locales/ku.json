@@ -116,7 +116,6 @@
       "createFileTitle": "دروستکردنی فایل",
       "renameFileTitle": "ناونانی دووبارەی فایل",
       "nameLabel": "ناو",
-      "colorLabel": "ڕەنگ",
       "create": "دروستکردن",
       "save": "پاشەکەوتکردن",
       "cancel": "پاشگەزبوونەوە"
@@ -162,10 +161,6 @@
     "share": {
       "preparingZip": "بوخچەکە ئامادە دەکرێت بۆ هاوبەشکردن...",
       "zipFailed": "نەتوانرا بوخچەکە ئامادە بکرێت بۆ هاوبەشکردن"
-    },
-    "openStub": {
-      "title": "بەم زووانە",
-      "message": "کردنەوە و دەستکاریکردنی PDF هێشتا بەردەست نییە."
     }
   },
   "settings": {
@@ -223,5 +218,113 @@
       "confirm": "چوونەدەرەوە",
       "cancel": "پاشگەزبوونەوە"
     }
+  },
+  "noteEditor": {
+    "backAccessibilityLabel": "گەڕانەوە"
+  },
+  "pdfWorkspace": {
+    "backAccessibilityLabel": "گەڕانەوە",
+    "notFound": "نەتوانرا ئەم فایلە بدۆزرێتەوە.",
+    "loadError": "نەتوانرا ئەم PDFـە بکرێتەوە.",
+    "pageCount_one": "{{count}} پەڕە",
+    "pageCount_other": "{{count}} پەڕە",
+    "pageLabel": "پەڕەی {{number}}",
+    "enterEditMode": "دەستکاری",
+    "enterReadMode": "تەواو",
+    "toggleToolbarDock": "گۆڕینی شوێنی تووڵامرازەکان",
+    "undo": "پووچکردنەوە",
+    "redo": "دووبارەکردنەوە",
+    "tools": {
+      "pen": "پێنووس",
+      "highlighter": "نیشانکەر",
+      "eraser": "سڕەوە",
+      "lasso": "هەڵبژاردن",
+      "text": "نووسین",
+      "shape": "شێوەکان",
+      "image": "وێنە"
+    },
+    "penSubtypes": {
+      "ballpoint": "تۆپی",
+      "fountain": "مەرەکەبی",
+      "marker": "ماركەر"
+    },
+    "colors": {
+      "black": "ڕەش",
+      "blue": "شین",
+      "red": "سوور",
+      "green": "سەوز",
+      "purple": "مۆر",
+      "yellow": "زەرد",
+      "pink": "پەمەیی",
+      "orange": "پرتەقاڵی"
+    },
+    "thickness": "ئەستووری {{value}}",
+    "opacity": "ڕوونی {{value}}%",
+    "close": "داخستن",
+    "eraserModes": {
+      "object": "ئۆبجێکت",
+      "stroke": "هێڵ",
+      "pixel": "پیکسڵ",
+      "partial": "بەشی"
+    },
+    "layerActions": {
+      "title": "هەڵبژاردن",
+      "delete": "سڕینەوە",
+      "duplicate": "دووبارە",
+      "copy": "کۆپی",
+      "paste": "لکاندن",
+      "bringForward": "بەرەوپێش",
+      "sendBack": "بەرەوپاش",
+      "group": "کۆکردنەوە",
+      "ungroup": "جیاکردنەوە"
+    },
+    "hexLabel": "هێکس",
+    "toggleFavoriteColor": "گۆڕینی ڕەنگی دڵخواز",
+    "favoriteColor": "دڵخواز: {{color}}",
+    "recentColor": "دوایین: {{color}}",
+    "toggleFavoritePenPreset": "گۆڕینی پێنووسی دڵخواز",
+    "favoritePenPreset": "پێنووسی دڵخوازی {{subtype}}",
+    "textStyle": {
+      "bold": "قەڵەو",
+      "italic": "لار",
+      "underline": "ژێرهێڵ",
+      "background": "پاشبنەما",
+      "align": {
+        "start": "ڕیزکردنی سەرەتا",
+        "center": "ناوەڕاست",
+        "end": "ڕیزکردنی کۆتایی"
+      },
+      "list": {
+        "none": "بێ لیست",
+        "bullet": "لیستی خاڵ",
+        "number": "لیستی ژمارە"
+      }
+    },
+    "shapeTypes": {
+      "rectangle": "لاکێشە",
+      "roundedRectangle": "لاکێشەی خڕکراو",
+      "circle": "بازنە",
+      "ellipse": "هێلکەیی",
+      "triangle": "سێگۆشە",
+      "diamond": "لوزی",
+      "arrow": "تیر",
+      "polygon": "فرەگۆشە",
+      "star": "ئەستێرە",
+      "heart": "دڵ",
+      "cloud": "هەور",
+      "speechBubble": "هەوێنی گفتوگۆ"
+    },
+    "freehandRecognition": "ناسینەوەی شێوەی ئازاد",
+    "toggleFavoriteShape": "گۆڕینی شێوەی دڵخواز",
+    "noFill": "بێ پڕکردنەوە",
+    "fillColor": "پڕکردنەوە: {{color}}",
+    "imageInsertHint": "دەست بدە بەسەر پەڕەکەدا بۆ زیادکردنی وێنە.",
+    "imagePermissionDeniedTitle": "پێویستە دەستپێگەیشتنی وێنەکان",
+    "imagePermissionDeniedBody": "لە ڕێکخستنەکاندا ڕێگە بدە بە دەستپێگەیشتنی کتێبخانەی وێنە بۆ زیادکردنی وێنە.",
+    "flipHorizontal": "وەرگێڕانی ئاسۆیی",
+    "flipVertical": "وەرگێڕانی ستوونی",
+    "cornerRadius": "خڕی گۆشە {{value}}",
+    "borderWidth": "چوارچێوە {{value}}",
+    "toggleShadow": "سێبەر"
   }
 }

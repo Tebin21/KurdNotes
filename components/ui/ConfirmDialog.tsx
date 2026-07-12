@@ -53,6 +53,7 @@ export function ConfirmDialog({
             fontSize: titleFontSize,
             lineHeight: titleLineHeight,
             ...rtlTextStyle(isRTL),
+            alignSelf: isRTL ? 'flex-end' : 'flex-start',
           },
         ]}
       >
@@ -73,7 +74,12 @@ export function ConfirmDialog({
       >
         {message}
       </Text>
-      <View style={[styles.actions, { gap: tokens.spacing('sm'), marginTop: tokens.spacing('lg') }]}>
+      <View
+        style={[
+          styles.actions,
+          { direction: isRTL ? 'rtl' : 'ltr', gap: tokens.spacing('sm'), marginTop: tokens.spacing('lg') },
+        ]}
+      >
         <Button
           label={cancelLabel}
           variant="secondary"

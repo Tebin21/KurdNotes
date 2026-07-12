@@ -5,6 +5,8 @@ import { CenteredModal } from '@/components/ui/CenteredModal';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -30,6 +32,7 @@ interface ActionMenuSheetProps {
   fileConversionStatus?: ConversionStatus;
   onAction: (action: ActionMenuAction) => void;
   onClose: () => void;
+  onHidden?: () => void;
 }
 
 const ACTION_ICON: Record<ActionMenuAction, IconName> = {
@@ -52,10 +55,12 @@ export function ActionMenuSheet({
   fileConversionStatus,
   onAction,
   onClose,
+  onHidden,
 }: ActionMenuSheetProps): ReactElement {
   const { t } = useTranslation();
   const { colors, fontFamilyForToken } = useTheme();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
 
   const labelFontSize = tokens.fontSize('body');
   const labelLineHeight = Math.round(labelFontSize * BODY_LINE_HEIGHT_RATIO);
@@ -73,7 +78,7 @@ export function ActionMenuSheet({
           : ['rename', 'favorite', 'share', 'delete'];
 
   return (
-    <CenteredModal visible={visible} onClose={onClose}>
+    <CenteredModal visible={visible} onClose={onClose} onHidden={onHidden}>
       {actions.map((action) => (
         <PressableScale
           key={action}
@@ -87,7 +92,11 @@ export function ActionMenuSheet({
           }
           style={[
             styles.row,
-            { gap: tokens.spacing('md'), paddingVertical: tokens.spacing('md') },
+            {
+              direction: isRTL ? 'rtl' : 'ltr',
+              gap: tokens.spacing('md'),
+              paddingVertical: tokens.spacing('md'),
+            },
             (action === 'delete' || action === 'dismiss') && {
               borderTopWidth: 1,
               borderTopColor: colors.border,
@@ -108,6 +117,7 @@ export function ActionMenuSheet({
                 fontFamily: fontFamilyForToken('body'),
                 fontSize: labelFontSize,
                 lineHeight: labelLineHeight,
+                ...rtlTextStyle(isRTL),
               },
             ]}
           >

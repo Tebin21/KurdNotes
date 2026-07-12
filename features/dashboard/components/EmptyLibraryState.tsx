@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { EmptyFolderIllustration } from '@/components/illustrations/EmptyFolderIllustration';
 import { typography } from '@/theme/typography';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { useTheme } from '@/providers/ThemeProvider';
 
 /** Ratios derived from the existing type tokens (theme/typography.ts), not invented. */
@@ -14,6 +16,7 @@ export function EmptyLibraryState(): ReactElement {
   const { t } = useTranslation();
   const { colors, fontFamilyForToken } = useTheme();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
 
   const titleFontSize = tokens.fontSize('heading2');
   const titleLineHeight = Math.round(titleFontSize * HEADING2_LINE_HEIGHT_RATIO);
@@ -32,6 +35,7 @@ export function EmptyLibraryState(): ReactElement {
             fontSize: titleFontSize,
             lineHeight: titleLineHeight,
             marginTop: tokens.spacing('lg'),
+            ...rtlTextStyle(isRTL),
           },
         ]}
       >
@@ -46,6 +50,7 @@ export function EmptyLibraryState(): ReactElement {
             fontSize: subtitleFontSize,
             lineHeight: subtitleLineHeight,
             marginTop: tokens.spacing('sm'),
+            writingDirection: isRTL ? 'rtl' : 'ltr',
           },
         ]}
       >

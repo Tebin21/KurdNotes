@@ -62,7 +62,12 @@ export function ColorPickerSheet({
       <View style={[styles.colorBlock, { marginTop: tokens.spacing('xs') }]}>
         <ColorSwatchPicker value={color} onChange={setColor} />
       </View>
-      <View style={[styles.actions, { gap: tokens.spacing('sm'), marginTop: tokens.spacing('lg') }]}>
+      <View
+        style={[
+          styles.actions,
+          { direction: isRTL ? 'rtl' : 'ltr', gap: tokens.spacing('sm'), marginTop: tokens.spacing('lg') },
+        ]}
+      >
         <Button
           label={t('dashboard.nameEntry.cancel')}
           variant="secondary"

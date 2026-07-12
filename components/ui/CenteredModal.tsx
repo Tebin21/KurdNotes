@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { PropsWithChildren, ReactElement } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -17,6 +17,8 @@ import { useTheme } from '@/providers/ThemeProvider';
 interface CenteredModalProps extends PropsWithChildren {
   visible: boolean;
   onClose: () => void;
+  /** Fires once the close fade finishes and the native Modal has actually unmounted. */
+  onHidden?: () => void;
   dismissAccessibilityLabel?: string;
 }
 
@@ -24,6 +26,7 @@ interface CenteredModalProps extends PropsWithChildren {
 export function CenteredModal({
   visible,
   onClose,
+  onHidden,
   dismissAccessibilityLabel = 'Dismiss',
   children,
 }: CenteredModalProps): ReactElement | null {
@@ -41,15 +44,23 @@ export function CenteredModal({
     setMounted(true);
   }
 
+  // Must be a stable reference defined on the RN runtime (not a closure
+  // created inside the worklet callback below) — react-native-worklets only
+  // allows scheduling functions it can resolve back to the RN runtime.
+  const handleFadeOutComplete = useCallback(() => {
+    setMounted(false);
+    onHidden?.();
+  }, [onHidden]);
+
   useEffect(() => {
     if (visible) {
       backdropOpacity.value = withTiming(1, backdropFadeTiming);
     } else if (mounted) {
       backdropOpacity.value = withTiming(0, backdropFadeTiming, (finished) => {
-        if (finished) runOnJS(setMounted)(false);
+        if (finished) runOnJS(handleFadeOutComplete)();
       });
     }
-  }, [visible, mounted, backdropOpacity]);
+  }, [visible, mounted, backdropOpacity, handleFadeOutComplete]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 

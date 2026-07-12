@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useRTL } from '@/hooks/useRTL';
-import { mirrorTransform } from '@/utils/rtl';
+import { mirrorTransform, rtlTextStyle } from '@/utils/rtl';
 import { iconSize } from '@/theme/iconSize';
 import { spacing } from '@/theme/spacing';
 import { typography, resolveDynamicFontFamily } from '@/theme/typography';
@@ -27,17 +27,28 @@ export function Breadcrumbs({
   const isRTL = useRTL();
 
   return (
-    <View style={styles.row}>
-      <PressableScale onPress={onNavigateHome} style={styles.crumb} hitSlop={8}>
+    <View style={[styles.row, { direction: isRTL ? 'rtl' : 'ltr' }]}>
+      <PressableScale
+        onPress={onNavigateHome}
+        style={[styles.crumb, { direction: isRTL ? 'rtl' : 'ltr' }]}
+        hitSlop={8}
+      >
         <Icon name="home" size={iconSize.sm} color={colors.textSecondary} />
         <Text
-          style={[styles.crumbLabel, { color: colors.textSecondary, fontFamily: fontFamilyForToken('bodySmall') }]}
+          style={[
+            styles.crumbLabel,
+            {
+              color: colors.textSecondary,
+              fontFamily: fontFamilyForToken('bodySmall'),
+              ...rtlTextStyle(isRTL),
+            },
+          ]}
         >
           {t('dashboard.breadcrumbs.home')}
         </Text>
       </PressableScale>
       {trail.map((folder, index) => (
-        <View key={folder.id} style={styles.crumb}>
+        <View key={folder.id} style={[styles.crumb, { direction: isRTL ? 'rtl' : 'ltr' }]}>
           <View style={mirrorTransform(isRTL)}>
             <Icon name="chevron-right" size={14} color={colors.textSecondary} />
           </View>
@@ -48,6 +59,7 @@ export function Breadcrumbs({
                 {
                   color: index === trail.length - 1 ? colors.textPrimary : colors.textSecondary,
                   fontFamily: resolveDynamicFontFamily(folder.name, 'regular'),
+                  ...rtlTextStyle(isRTL),
                 },
               ]}
               numberOfLines={1}

@@ -41,7 +41,7 @@ export function ImportBanner({ onImport }: ImportBannerProps): ReactElement {
       <View
         style={[
           styles.row,
-          { flexDirection: isRTL ? 'row-reverse' : 'row', gap: tokens.spacing('md') },
+          { direction: isRTL ? 'rtl' : 'ltr', gap: tokens.spacing('md') },
         ]}
       >
         <View
@@ -75,6 +75,7 @@ export function ImportBanner({ onImport }: ImportBannerProps): ReactElement {
                 fontFamily: fontFamilyForToken('button'),
                 fontSize: dragDropFontSize,
                 lineHeight: dragDropLineHeight,
+                writingDirection: isRTL ? 'rtl' : 'ltr',
               },
             ]}
             numberOfLines={2}
@@ -92,6 +93,7 @@ export function ImportBanner({ onImport }: ImportBannerProps): ReactElement {
             fontSize: subtitleFontSize,
             lineHeight: subtitleLineHeight,
             marginTop: tokens.spacing('sm'),
+            writingDirection: isRTL ? 'rtl' : 'ltr',
           },
         ]}
       >
@@ -106,6 +108,7 @@ export function ImportBanner({ onImport }: ImportBannerProps): ReactElement {
             fontSize: formatsFontSize,
             lineHeight: formatsLineHeight,
             marginTop: tokens.spacing('xs'),
+            writingDirection: isRTL ? 'rtl' : 'ltr',
           },
         ]}
       >
@@ -122,6 +125,7 @@ export function ImportBanner({ onImport }: ImportBannerProps): ReactElement {
 const styles = StyleSheet.create({
   card: {},
   row: {
+    flexDirection: 'row',
     alignItems: 'stretch',
   },
   iconWrap: {

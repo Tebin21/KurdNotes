@@ -13,6 +13,8 @@ import { spacing } from '@/theme/spacing';
 import { shadows } from '@/theme/shadows';
 import { typography } from '@/theme/typography';
 import { usePressScale } from '@/animations/usePressScale';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { useTheme } from '@/providers/ThemeProvider';
 import type { ThemeColors } from '@/providers/ThemeProvider';
 
@@ -41,6 +43,7 @@ export function Button({
   labelStyle,
 }: ButtonProps): ReactElement {
   const { colors, fontFamilyForToken } = useTheme();
+  const isRTL = useRTL();
   const isDisabled = variant === 'disabled';
   const { animatedStyle, onPressIn, onPressOut, onPress: handlePress } = usePressScale({
     disabled: isDisabled,
@@ -59,13 +62,19 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled }}
       android_ripple={isDisabled ? undefined : { color: 'rgba(0,0,0,0.08)', foreground: true }}
-      style={[styles.base, variantStyles[variant], animatedStyle, style]}
+      style={[
+        styles.base,
+        { direction: isRTL ? 'rtl' : 'ltr' },
+        variantStyles[variant],
+        animatedStyle,
+        style,
+      ]}
     >
       {icon}
       <Text
         style={[
           styles.label,
-          { fontFamily: fontFamilyForToken('button') },
+          { fontFamily: fontFamilyForToken('button'), ...rtlTextStyle(isRTL) },
           variantLabelStyles[variant],
           labelStyle,
         ]}

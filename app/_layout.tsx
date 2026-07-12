@@ -30,9 +30,9 @@ export default function RootLayout() {
 }
 
 /**
- * Mounts only once AppProviders' RtlBootGate has let children through
- * (fonts ready + native RTL direction confirmed) — its mount is the signal
- * that it's finally safe to reveal the app under the native splash screen.
+ * Mounts only once AppProviders' BootGate has let children through (fonts
+ * ready + native RTL direction confirmed) — its mount is the signal that
+ * it's finally safe to reveal the app under the native splash screen.
  */
 function SplashHider() {
   useEffect(() => {

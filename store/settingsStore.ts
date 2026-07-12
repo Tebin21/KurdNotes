@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '@/constants/storageKeys';
+import { mmkvStorage } from '@/store/storage/mmkvStorage';
 import { DEFAULT_LANGUAGE, type LanguageCode } from '@/types/language';
 import { DEFAULT_THEME_MODE, type ThemeMode } from '@/types/theme';
 import { DEFAULT_ACCENT_COLOR, type AccentColorToken } from '@/theme/accentColors';
@@ -31,7 +31,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: STORAGE_KEYS.SETTINGS,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         language: state.language,
         themeMode: state.themeMode,

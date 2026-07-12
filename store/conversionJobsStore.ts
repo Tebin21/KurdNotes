@@ -16,7 +16,7 @@ interface ConversionJobsState {
 /**
  * Deliberately NOT wrapped in zustand's `persist` (unlike every other store in
  * this app) — `AbortController`s and in-flight promises aren't serializable,
- * and job state is inherently session-scoped. See `LibraryBootGate`'s
+ * and job state is inherently session-scoped. See `BootGate`'s
  * `reconcileInterruptedJobs` sweep for how a job orphaned by an app kill is
  * recovered on next launch.
  */

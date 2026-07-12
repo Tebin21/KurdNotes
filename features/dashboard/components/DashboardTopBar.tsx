@@ -1,11 +1,16 @@
+import { useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { usePressScale } from '@/animations/usePressScale';
 import { SearchBar } from '@/features/dashboard/components/SearchBar';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
 import { useTheme } from '@/providers/ThemeProvider';
+import { accentColors } from '@/theme/accentColors';
+import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 
 interface DashboardTopBarProps {
@@ -17,46 +22,82 @@ interface DashboardTopBarProps {
   onPressFavorites: () => void;
 }
 
-interface TopBarIconButtonProps {
+interface ToolbarActionProps {
   icon: IconName;
   iconColor: string;
-  size: number;
+  iconSize: number;
+  chipSize: number;
+  chipColor: string;
+  strokeWidth: number;
   accessibilityLabel: string;
   onPress: () => void;
-  isDark: boolean;
 }
 
-/** Fixed per-action accent, independent of theme/text color — mirrors the iOS Settings-app convention of a distinct hue per glyph so the four actions stay instantly distinguishable inside identical white circles. */
-const ACCENT = {
-  settings: '#8E6FEB',
-  folder: '#FF9F0A',
-  file: '#0A84FF',
-  heart: '#FF375F',
-} as const;
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/** Soft floating circle per the "premium" toolbar spec: white card, hairline border, gentle shadow. Kept local to this bar rather than folded into the shared `IconButton` so no other screen's buttons are affected. */
-function TopBarIconButton({
+/** Matches IconButton's press-opacity timing so every press cue in the app settles in lockstep. */
+const PRESS_CHIP_TIMING = { duration: 180 };
+
+/** A step lighter than the app-wide 1.75 stroke — this row is the one place refined enough to want the extra delta. */
+const TOOLBAR_ICON_STROKE_WIDTH = 1.5;
+
+/**
+ * One glyph inside the shared toolbar pill. Bypasses the generic `PressableScale`
+ * (per its own docstring) because this needs a second animated channel beyond
+ * scale: a soft background chip that fades in behind the icon on press and out
+ * on release, mirroring `IconButton`'s scale+opacity dual-animation pattern.
+ * The chip is a fixed-size, absolutely-positioned sibling of the icon (not a
+ * wrapper around it) so its opacity animation never dims the glyph itself.
+ */
+function ToolbarAction({
   icon,
   iconColor,
-  size,
+  iconSize,
+  chipSize,
+  chipColor,
+  strokeWidth,
   accessibilityLabel,
   onPress,
-  isDark,
-}: TopBarIconButtonProps): ReactElement {
-  const circleStyle = isDark ? styles.circleDark : styles.circleLight;
+}: ToolbarActionProps): ReactElement {
+  const chipOpacity = useSharedValue(0);
+  const {
+    animatedStyle: scaleStyle,
+    onPressIn: onScalePressIn,
+    onPressOut: onScalePressOut,
+    onPress: handlePress,
+  } = usePressScale({ onPress });
+
+  const chipAnimatedStyle = useAnimatedStyle(() => ({ opacity: chipOpacity.value }));
+
+  const handlePressIn = useCallback(() => {
+    onScalePressIn();
+    chipOpacity.value = withTiming(1, PRESS_CHIP_TIMING);
+  }, [onScalePressIn, chipOpacity]);
+
+  const handlePressOut = useCallback(() => {
+    onScalePressOut();
+    chipOpacity.value = withTiming(0, PRESS_CHIP_TIMING);
+  }, [onScalePressOut, chipOpacity]);
 
   return (
-    <PressableScale
-      onPress={onPress}
+    <AnimatedPressable
+      onPress={handlePress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[
-        styles.circle,
-        circleStyle,
-        { width: size, height: size, borderRadius: size / 2 },
-      ]}
+      style={[styles.action, scaleStyle]}
     >
-      <Icon name={icon} size={Math.round(size * 0.44)} color={iconColor} />
-    </PressableScale>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.chip,
+          { width: chipSize, height: chipSize, backgroundColor: chipColor },
+          chipAnimatedStyle,
+        ]}
+      />
+      <Icon name={icon} size={iconSize} color={iconColor} strokeWidth={strokeWidth} />
+    </AnimatedPressable>
   );
 }
 
@@ -70,46 +111,76 @@ export function DashboardTopBar({
 }: DashboardTopBarProps): ReactElement {
   const { t } = useTranslation();
   const tokens = useResponsiveTokens();
-  const { mode } = useTheme();
+  const isRTL = useRTL();
+  const { mode, colors } = useTheme();
   const isDark = mode === 'dark';
 
   const controlSize = Math.round(52 * tokens.scale);
-  const buttonGap = tokens.spacing('md') + tokens.spacing('xs');
+  const iconSize = Math.round(25 * tokens.scale);
+  const heartIconSize = Math.round(26 * tokens.scale);
+  const chipSize = iconSize + tokens.spacing('sm') * 2;
+  const pillStyle = isDark ? styles.pillDark : styles.pillLight;
+  const tone = isDark ? 'dark' : 'light';
+
+  /** Each toolbar glyph gets its own premium accent instead of a shared neutral gray. */
+  const settingsColor = accentColors.indigo[tone].base;
+  const folderColor = accentColors.amber[tone].base;
+  const fileColor = accentColors.blue[tone].base;
+  const heartColor = accentColors.pink[tone].base;
 
   return (
-    <View style={{ gap: tokens.spacing('lg') }}>
-      <View style={[styles.actions, { gap: buttonGap }]}>
-        <TopBarIconButton
+    <View style={{ gap: Math.round(tokens.spacing('md') * 0.8) }}>
+      <View
+        style={[
+          styles.pill,
+          pillStyle,
+          {
+            direction: isRTL ? 'rtl' : 'ltr',
+            height: controlSize,
+            borderRadius: controlSize / 2,
+            paddingHorizontal: tokens.spacing('md'),
+          },
+        ]}
+      >
+        <ToolbarAction
           icon="settings"
-          iconColor={ACCENT.settings}
-          size={controlSize}
+          iconColor={settingsColor}
+          iconSize={iconSize}
+          chipSize={chipSize}
+          chipColor={colors.surface}
+          strokeWidth={TOOLBAR_ICON_STROKE_WIDTH}
           accessibilityLabel={t('dashboard.topBar.settings')}
           onPress={onPressSettings}
-          isDark={isDark}
         />
-        <TopBarIconButton
+        <ToolbarAction
           icon="folder-plus"
-          iconColor={ACCENT.folder}
-          size={controlSize}
+          iconColor={folderColor}
+          iconSize={iconSize}
+          chipSize={chipSize}
+          chipColor={colors.surface}
+          strokeWidth={TOOLBAR_ICON_STROKE_WIDTH}
           accessibilityLabel={t('dashboard.topBar.createFolder')}
           onPress={onPressCreateFolder}
-          isDark={isDark}
         />
-        <TopBarIconButton
+        <ToolbarAction
           icon="file-plus"
-          iconColor={ACCENT.file}
-          size={controlSize}
+          iconColor={fileColor}
+          iconSize={iconSize}
+          chipSize={chipSize}
+          chipColor={colors.surface}
+          strokeWidth={TOOLBAR_ICON_STROKE_WIDTH}
           accessibilityLabel={t('dashboard.topBar.createFile')}
           onPress={onPressCreateFile}
-          isDark={isDark}
         />
-        <TopBarIconButton
-          icon="heart-filled"
-          iconColor={ACCENT.heart}
-          size={controlSize}
+        <ToolbarAction
+          icon="heart"
+          iconColor={heartColor}
+          iconSize={heartIconSize}
+          chipSize={chipSize}
+          chipColor={colors.surface}
+          strokeWidth={TOOLBAR_ICON_STROKE_WIDTH}
           accessibilityLabel={t('dashboard.topBar.favorites')}
           onPress={onPressFavorites}
-          isDark={isDark}
         />
       </View>
       <SearchBar value={searchQuery} onChangeText={onSearchChange} height={controlSize} />
@@ -118,23 +189,27 @@ export function DashboardTopBar({
 }
 
 const styles = StyleSheet.create({
-  actions: {
+  pill: {
     flexDirection: 'row',
-    justifyContent: 'center',
   },
-  circle: {
+  action: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circleLight: {
+  chip: {
+    position: 'absolute',
+    borderRadius: radius.sm,
+  },
+  pillLight: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: '#F1F1F3',
     ...shadows.soft,
   },
-  circleDark: {
+  pillDark: {
     backgroundColor: '#242426',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: '#2C2C2E',
     ...shadows.soft,
   },

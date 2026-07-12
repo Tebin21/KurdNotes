@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,11 @@ import { ConfirmDeleteDialog } from '@/features/dashboard/components/ConfirmDele
 import { ColorPickerSheet } from '@/features/dashboard/components/ColorPickerSheet';
 import { NameEntrySheet } from '@/components/ui/NameEntrySheet';
 import { useResponsiveColumns } from '@/features/dashboard/hooks/useResponsiveColumns';
-import { getFolderRoute } from '@/features/dashboard/utils/routes';
+import {
+  getFolderRoute,
+  getNoteEditorRoute,
+  getPdfWorkspaceRoute,
+} from '@/features/dashboard/utils/routes';
 import { useLibraryStore } from '@/store/libraryStore';
 import { selectFavoriteFolders, selectFavoriteFiles } from '@/store/librarySelectors';
 import { retryJob, cancelJob, dismissJob } from '@/services/conversion/conversionQueue';
@@ -26,9 +30,11 @@ import { cleanupFiles } from '@/services/library/fileStorage';
 import { shareFile, shareFolder } from '@/services/library/shareService';
 import { typography } from '@/theme/typography';
 import { useTheme } from '@/providers/ThemeProvider';
+import { ACCENT_TO_FOLDER_COLOR } from '@/theme/accentToFolderColor';
 import type { FileEntity, FolderColor, FolderEntity } from '@/types/library';
 
 type LibraryTarget = { kind: 'folder'; item: FolderEntity } | { kind: 'file'; item: FileEntity };
+type MenuFollowUpAction = 'rename' | 'changeColor' | 'delete';
 
 /** Ratios derived from the existing type tokens (theme/typography.ts), not invented. */
 const DISPLAY_LINE_HEIGHT_RATIO = typography.display.lineHeight / typography.display.fontSize;
@@ -36,7 +42,8 @@ const BODY_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.font
 
 export function FavoritesScreen(): ReactElement {
   const { t } = useTranslation();
-  const { colors, fontFamilyForToken } = useTheme();
+  const { colors, accentColor, fontFamilyForToken } = useTheme();
+  const defaultFolderColor = ACCENT_TO_FOLDER_COLOR[accentColor];
   const router = useRouter();
   const isRTL = useRTL();
   const tokens = useResponsiveTokens();
@@ -58,6 +65,9 @@ export function FavoritesScreen(): ReactElement {
   const [colorTarget, setColorTarget] = useState<FolderEntity | null>(null);
   const [menuTarget, setMenuTarget] = useState<LibraryTarget | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LibraryTarget | null>(null);
+  const pendingMenuFollowUpRef = useRef<{ action: MenuFollowUpAction; target: LibraryTarget } | null>(
+    null
+  );
 
   const records = { folders, files };
   const favoriteFolders = useMemo(() => selectFavoriteFolders(records), [folders, files]);
@@ -79,9 +89,13 @@ export function FavoritesScreen(): ReactElement {
     (file: FileEntity) => {
       if (file.conversionStatus !== 'succeeded') return;
       useLibraryStore.getState().markFileOpened(file.id);
-      Alert.alert(t('dashboard.openStub.title'), t('dashboard.openStub.message'));
+      if (file.sourceFormat === 'note') {
+        router.push(getNoteEditorRoute(file.id));
+        return;
+      }
+      router.push(getPdfWorkspaceRoute(file.id));
     },
-    [t]
+    [router]
   );
 
   const handleRenameSubmit = useCallback(
@@ -133,10 +147,9 @@ export function FavoritesScreen(): ReactElement {
         if (!current) return null;
         switch (action) {
           case 'rename':
-            setRenameTarget(current);
-            break;
           case 'changeColor':
-            if (current.kind === 'folder') setColorTarget(current.item);
+          case 'delete':
+            pendingMenuFollowUpRef.current = { action, target: current };
             break;
           case 'favorite':
             if (current.kind === 'folder')
@@ -145,9 +158,6 @@ export function FavoritesScreen(): ReactElement {
             break;
           case 'share':
             void handleShare(current);
-            break;
-          case 'delete':
-            setDeleteTarget(current);
             break;
           case 'retry':
             if (current.kind === 'file') handleRetry(current.item);
@@ -164,6 +174,25 @@ export function FavoritesScreen(): ReactElement {
     },
     [handleShare, handleRetry, handleCancel, handleDismiss]
   );
+
+  // Runs only once ActionMenuSheet's native Modal has actually unmounted,
+  // so its closing Modal never overlaps with the next sheet's Modal.
+  const handleMenuHidden = useCallback(() => {
+    const pending = pendingMenuFollowUpRef.current;
+    pendingMenuFollowUpRef.current = null;
+    if (!pending) return;
+    switch (pending.action) {
+      case 'rename':
+        setRenameTarget(pending.target);
+        break;
+      case 'changeColor':
+        if (pending.target.kind === 'folder') setColorTarget(pending.target.item);
+        break;
+      case 'delete':
+        setDeleteTarget(pending.target);
+        break;
+    }
+  }, []);
 
   const handleConfirmDelete = useCallback(() => {
     if (!deleteTarget) return;
@@ -225,6 +254,7 @@ export function FavoritesScreen(): ReactElement {
                 fontSize: emptyFontSize,
                 lineHeight: emptyLineHeight,
                 marginTop: tokens.spacing('xl'),
+                writingDirection: isRTL ? 'rtl' : 'ltr',
               },
             ]}
           >
@@ -274,7 +304,7 @@ export function FavoritesScreen(): ReactElement {
       />
       <ColorPickerSheet
         visible={colorTarget !== null}
-        initialColor={colorTarget?.color ?? 'green'}
+        initialColor={colorTarget?.color ?? defaultFolderColor}
         onSubmit={handleColorSubmit}
         onClose={() => setColorTarget(null)}
       />
@@ -285,6 +315,7 @@ export function FavoritesScreen(): ReactElement {
         fileConversionStatus={menuTarget?.kind === 'file' ? menuTarget.item.conversionStatus : undefined}
         onAction={handleMenuAction}
         onClose={() => setMenuTarget(null)}
+        onHidden={handleMenuHidden}
       />
       <ConfirmDeleteDialog
         visible={deleteTarget !== null}

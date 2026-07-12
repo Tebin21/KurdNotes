@@ -10,6 +10,8 @@ import { Icon } from '@/components/ui/Icon';
 import { AboutIllustration } from '@/components/illustrations/AboutIllustration';
 import { ScrollRevealCard } from '@/features/onboarding/components/ScrollRevealCard';
 import { useOnboardingStore } from '@/store/onboardingStore';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { typography } from '@/theme/typography';
 import { iconSize } from '@/theme/iconSize';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
@@ -31,6 +33,7 @@ export function AboutScreen(): ReactElement {
   const { colors, fontFamilyForToken } = useTheme();
   const router = useRouter();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
   const advanceTo = useOnboardingStore((state) => state.advanceTo);
 
   const handleGetStarted = useCallback(() => {
@@ -86,6 +89,7 @@ export function AboutScreen(): ReactElement {
                     fontSize: cardTitleFontSize,
                     lineHeight: cardTitleLineHeight,
                     marginBottom: tokens.spacing('xs'),
+                    ...rtlTextStyle(isRTL),
                   },
                 ]}
               >
@@ -99,6 +103,7 @@ export function AboutScreen(): ReactElement {
                     fontFamily: fontFamilyForToken('body'),
                     fontSize: cardBodyFontSize,
                     lineHeight: cardBodyLineHeight,
+                    ...rtlTextStyle(isRTL),
                   },
                 ]}
               >

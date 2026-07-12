@@ -16,10 +16,14 @@ import { FavoriteBadge } from '@/components/ui/Badge';
 import { FolderGlyph } from '@/components/illustrations/FolderGlyph';
 import { iconSize } from '@/theme/iconSize';
 import { radius } from '@/theme/radius';
-import { typography, resolveDynamicFontFamily } from '@/theme/typography';
+import { typography, resolveDynamicFontFamily, getLineHeightRatio } from '@/theme/typography';
 import { usePressScale } from '@/animations/usePressScale';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
+import { containsKurdishScript } from '@/utils/scriptDetection';
 import { useTheme } from '@/providers/ThemeProvider';
+import { ACCENT_TO_FOLDER_COLOR } from '@/theme/accentToFolderColor';
 import { lightenHex } from '@/utils/color';
 import type { FolderEntity } from '@/types/library';
 
@@ -41,9 +45,6 @@ interface FolderCardProps {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/** Ratio derived from the existing type token (theme/typography.ts), not invented. */
-const NAME_LINE_HEIGHT_RATIO = typography.body.lineHeight / typography.body.fontSize;
-
 /** Settle time for the press-elevation halo, matched to the shared press-scale spring's feel. */
 const PRESS_ELEVATION_TIMING = { duration: 150 };
 
@@ -54,8 +55,9 @@ export function FolderCard({
   onPressMenu,
 }: FolderCardProps): ReactElement {
   const { t } = useTranslation();
-  const { colors, folderColors, fontFamilyForToken } = useTheme();
+  const { colors, folderColors, accentColor, fontFamilyForToken, isKurdish } = useTheme();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
   const { animatedStyle, onPressIn, onPressOut, onPress: handlePress } = usePressScale({ onPress });
 
   const elevation = useSharedValue(0);
@@ -94,11 +96,26 @@ export function FolderCard({
     elevation.value = withTiming(0, PRESS_ELEVATION_TIMING);
   }, [onPressOut, elevation]);
 
-  const palette = folderColors[folder.color];
+  // 'auto' folders (the default, including pre-existing folders with no
+  // colorMode yet) track the live theme accent; 'custom' folders keep the
+  // color the user explicitly picked via "Change Folder Color".
+  const palette =
+    folder.colorMode === 'custom'
+      ? folderColors[folder.color]
+      : folderColors[ACCENT_TO_FOLDER_COLOR[accentColor]];
   const tabColor = FIGMA_TAB_OVERRIDES[palette.accent] ?? lightenHex(palette.accent, 0.18);
   const iconWrapSize = Math.round(56 * tokens.scale);
+  const isNameKurdish = containsKurdishScript(folder.name);
   const nameFontSize = tokens.fontSize('body');
-  const nameLineHeight = Math.round(nameFontSize * NAME_LINE_HEIGHT_RATIO);
+  const nameLineHeight = Math.round(nameFontSize * getLineHeightRatio('body', isNameKurdish));
+  const latinNameLineHeight = Math.round(nameFontSize * getLineHeightRatio('body', false));
+  const captionLineHeight = Math.round(typography.caption.fontSize * getLineHeightRatio('caption', isKurdish));
+  /** Kurdish names render with a taller line-height (Jana's diacritics need
+   * more headroom), which grows the fixed 2-line name box; trim the
+   * following caption's top margin by the same amount so the name→caption
+   * gap still reads as intentional instead of loose. Zero for Latin names. */
+  const nameBoxGrowth = nameLineHeight - latinNameLineHeight;
+  const captionMarginTop = Math.max(tokens.spacing('xs'), tokens.spacing('sm') - nameBoxGrowth);
   /** Reclaims a sliver of width on the title's trailing edge (physically the
    * left in RTL) so long Kurdish names truncate less; flips for LTR via the
    * logical `marginEnd`, same token system as the rest of the card. */
@@ -150,6 +167,7 @@ export function FolderCard({
               lineHeight: nameLineHeight,
               height: nameLineHeight * 2,
               marginEnd: titleTrailingInset,
+              ...rtlTextStyle(isRTL),
             },
           ]}
           numberOfLines={2}
@@ -162,8 +180,10 @@ export function FolderCard({
             {
               color: colors.textSecondary,
               fontFamily: fontFamilyForToken('caption'),
-              marginTop: tokens.spacing('sm'),
+              lineHeight: captionLineHeight,
+              marginTop: captionMarginTop,
               marginEnd: titleTrailingInset,
+              ...rtlTextStyle(isRTL),
             },
           ]}
           numberOfLines={1}

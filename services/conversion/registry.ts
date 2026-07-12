@@ -13,6 +13,8 @@ const registry: Record<SourceFormat, ConversionProvider> = {
   ppt: remoteUnavailableProvider,
   pptx: remoteUnavailableProvider,
   odt: remoteUnavailableProvider,
+  // Blank files are created directly with conversionStatus: 'succeeded' and never enter this pipeline — never actually invoked.
+  note: remoteUnavailableProvider,
 };
 
 export function getProviderForFormat(format: SourceFormat): ConversionProvider {

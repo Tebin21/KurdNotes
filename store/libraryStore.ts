@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '@/constants/storageKeys';
+import { mmkvStorage } from '@/store/storage/mmkvStorage';
 import { generateId } from '@/utils/id';
 import { resolveUniqueName } from '@/utils/uniqueName';
 import type {
@@ -45,6 +45,7 @@ interface LibraryState {
     name: string;
     sourceFormat: SourceFormat;
   }) => FileEntity;
+  createNoteFile: (input: { parentId: string | null; name: string }) => FileEntity;
   renameFile: (id: string, name: string) => void;
   toggleFileFavorite: (id: string) => void;
   moveFile: (id: string, newParentId: string | null) => void;
@@ -56,6 +57,7 @@ interface LibraryState {
     >
   ) => void;
   setFileThumbnail: (id: string, thumbnailUri: string) => void;
+  updateFileContent: (id: string, sizeBytes: number) => void;
   deleteFile: (id: string) => FileEntity | null;
 
   setViewMode: (mode: ViewMode) => void;
@@ -86,6 +88,7 @@ export const useLibraryStore = create<LibraryState>()(
           parentId,
           name: resolveUniqueName(name, siblings),
           color,
+          colorMode: 'auto',
           isFavorite: false,
           createdAt: now,
           updatedAt: now,
@@ -115,7 +118,10 @@ export const useLibraryStore = create<LibraryState>()(
           const folder = prev.folders[id];
           if (!folder) return prev;
           return {
-            folders: { ...prev.folders, [id]: { ...folder, color, updatedAt: Date.now() } },
+            folders: {
+              ...prev.folders,
+              [id]: { ...folder, color, colorMode: 'custom', updatedAt: Date.now() },
+            },
           };
         });
       },
@@ -192,6 +198,30 @@ export const useLibraryStore = create<LibraryState>()(
         return file;
       },
 
+      createNoteFile: ({ parentId, name }) => {
+        const state = get();
+        const siblings = selectChildFiles(state, parentId).map((file) => file.name);
+        const now = Date.now();
+        const file: FileEntity = {
+          id: generateId(),
+          kind: 'file',
+          parentId,
+          name: resolveUniqueName(name, siblings),
+          isFavorite: false,
+          createdAt: now,
+          updatedAt: now,
+          lastOpenedAt: null,
+          sizeBytes: 0,
+          pdfUri: null,
+          thumbnailUri: null,
+          sourceFormat: 'note',
+          conversionStatus: 'succeeded',
+          conversionJobId: null,
+        };
+        set((prev) => ({ files: { ...prev.files, [file.id]: file } }));
+        return file;
+      },
+
       renameFile: (id, name) => {
         const state = get();
         const file = state.files[id];
@@ -251,6 +281,14 @@ export const useLibraryStore = create<LibraryState>()(
         });
       },
 
+      updateFileContent: (id, sizeBytes) => {
+        set((prev) => {
+          const file = prev.files[id];
+          if (!file) return prev;
+          return { files: { ...prev.files, [id]: { ...file, sizeBytes, updatedAt: Date.now() } } };
+        });
+      },
+
       deleteFile: (id) => {
         const file = get().files[id] ?? null;
         if (!file) return null;
@@ -270,7 +308,7 @@ export const useLibraryStore = create<LibraryState>()(
     }),
     {
       name: STORAGE_KEYS.LIBRARY,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         folders: state.folders,
         files: state.files,

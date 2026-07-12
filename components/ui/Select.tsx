@@ -11,6 +11,7 @@ import { spacing } from '@/theme/spacing';
 import { typography, fontFamily } from '@/theme/typography';
 import { quickFadeTiming } from '@/animations/springConfig';
 import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { useTheme } from '@/providers/ThemeProvider';
 
 export interface SelectOption<T extends string> {
@@ -77,18 +78,22 @@ export function Select<T extends string>({
         accessibilityLabel={selected ? `${label}: ${selected.label}` : label}
       >
         <Animated.Text
-          style={[styles.label, { fontFamily: fontFamilyForWeight('medium') }, labelStyle]}
+          style={[
+            styles.label,
+            { fontFamily: fontFamilyForWeight('medium'), ...rtlTextStyle(isRTL) },
+            labelStyle,
+          ]}
         >
           {label}
         </Animated.Text>
-        <View style={styles.row}>
+        <View style={[styles.row, { direction: isRTL ? 'rtl' : 'ltr' }]}>
           <Text
             style={[
               styles.value,
               {
                 color: colors.textPrimary,
                 fontFamily: fontFamilyForToken('body'),
-                textAlign: isRTL ? 'right' : 'left',
+                ...rtlTextStyle(isRTL),
               },
             ]}
           >
@@ -107,7 +112,7 @@ export function Select<T extends string>({
             <PressableScale
               key={option.value}
               onPress={() => handleSelect(option.value)}
-              style={styles.optionRow}
+              style={[styles.optionRow, { direction: isRTL ? 'rtl' : 'ltr' }]}
             >
               <Text
                 style={[
@@ -115,6 +120,7 @@ export function Select<T extends string>({
                   {
                     color: isSelected ? colors.primary : colors.textPrimary,
                     fontFamily: fontFamilyForToken('body'),
+                    ...rtlTextStyle(isRTL),
                   },
                 ]}
               >

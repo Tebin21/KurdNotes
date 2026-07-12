@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/ui/Icon';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
@@ -14,6 +16,7 @@ interface BadgeProps {
 /** Small text pill, e.g. a converted-format chip on a PDF card. */
 export function Badge({ label, tone = 'neutral' }: BadgeProps): ReactElement {
   const { colors, fontFamilyForToken } = useTheme();
+  const isRTL = useRTL();
   return (
     <View
       style={[
@@ -27,6 +30,7 @@ export function Badge({ label, tone = 'neutral' }: BadgeProps): ReactElement {
           {
             color: tone === 'danger' ? colors.danger : colors.textSecondary,
             fontFamily: fontFamilyForToken('caption'),
+            ...rtlTextStyle(isRTL),
           },
         ]}
       >

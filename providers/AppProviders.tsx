@@ -4,8 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { queryClient } from '@/providers/queryClient';
-import { RtlBootGate } from '@/providers/RtlBootGate';
-import { LibraryBootGate } from '@/providers/LibraryBootGate';
+import { BootGate } from '@/providers/BootGate';
 import { ThemeProvider, useTheme } from '@/providers/ThemeProvider';
 
 export function AppProviders({ children }: PropsWithChildren): ReactElement {
@@ -15,9 +14,7 @@ export function AppProviders({ children }: PropsWithChildren): ReactElement {
         <ThemeProvider>
           <AppStatusBar />
           <QueryClientProvider client={queryClient}>
-            <RtlBootGate>
-              <LibraryBootGate>{children}</LibraryBootGate>
-            </RtlBootGate>
+            <BootGate>{children}</BootGate>
           </QueryClientProvider>
         </ThemeProvider>
       </SafeAreaProvider>

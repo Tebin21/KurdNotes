@@ -28,6 +28,8 @@ export interface PdfCardPresentation {
   sizeLabel: string;
   isBusy: boolean;
   isFailed: boolean;
+  /** Converted successfully but no thumbnail exists yet (or ever will) — the "blank file" visual state. */
+  isEmpty: boolean;
   statusLabel: string | null;
 }
 
@@ -39,6 +41,7 @@ export function usePdfCardPresentation(file: FileEntity): PdfCardPresentation {
 
   const isBusy = file.conversionStatus === 'queued' || file.conversionStatus === 'converting';
   const isFailed = file.conversionStatus === 'failed' || file.conversionStatus === 'cancelled';
+  const isEmpty = !isBusy && !isFailed && !file.thumbnailUri;
 
   let statusLabel: string | null = null;
   if (file.conversionStatus === 'queued') {
@@ -70,6 +73,7 @@ export function usePdfCardPresentation(file: FileEntity): PdfCardPresentation {
     sizeLabel: formatBytes(file.sizeBytes),
     isBusy,
     isFailed,
+    isEmpty,
     statusLabel,
   };
 }

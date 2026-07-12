@@ -6,6 +6,8 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { radius } from '@/theme/radius';
 import { typography, resolveDynamicFontFamily } from '@/theme/typography';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { useTheme } from '@/providers/ThemeProvider';
 import type {
   SearchResultFile,
@@ -30,13 +32,19 @@ export function SearchResultsList({
   const { t } = useTranslation();
   const { colors, fontFamilyForToken } = useTheme();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
 
   const iconWrapSize = Math.round(36 * tokens.scale);
 
   if (folders.length === 0 && files.length === 0) {
     return (
       <View style={[styles.empty, { paddingVertical: tokens.spacing('xxl') }]}>
-        <Text style={[styles.emptyLabel, { color: colors.textSecondary, fontFamily: fontFamilyForToken('body') }]}>
+        <Text
+          style={[
+            styles.emptyLabel,
+            { color: colors.textSecondary, fontFamily: fontFamilyForToken('body'), ...rtlTextStyle(isRTL) },
+          ]}
+        >
           {t('dashboard.search.noResults', { query })}
         </Text>
       </View>
@@ -50,7 +58,14 @@ export function SearchResultsList({
           key={folder.id}
           onPress={() => onOpenFolder(folder.id)}
           accessibilityLabel={folder.name}
-          style={[styles.row, { gap: tokens.spacing('sm'), paddingVertical: tokens.spacing('sm') }]}
+          style={[
+            styles.row,
+            {
+              direction: isRTL ? 'rtl' : 'ltr',
+              gap: tokens.spacing('sm'),
+              paddingVertical: tokens.spacing('sm'),
+            },
+          ]}
         >
           <View
             style={[
@@ -64,7 +79,11 @@ export function SearchResultsList({
             <Text
               style={[
                 styles.name,
-                { color: colors.textPrimary, fontFamily: resolveDynamicFontFamily(folder.name, 'regular') },
+                {
+                  color: colors.textPrimary,
+                  fontFamily: resolveDynamicFontFamily(folder.name, 'regular'),
+                  ...rtlTextStyle(isRTL),
+                },
               ]}
               numberOfLines={1}
             >
@@ -74,7 +93,11 @@ export function SearchResultsList({
               <Text
                 style={[
                   styles.path,
-                  { color: colors.textSecondary, fontFamily: resolveDynamicFontFamily(pathLabel, 'medium') },
+                  {
+                    color: colors.textSecondary,
+                    fontFamily: resolveDynamicFontFamily(pathLabel, 'medium'),
+                    ...rtlTextStyle(isRTL),
+                  },
                 ]}
                 numberOfLines={1}
               >
@@ -89,7 +112,14 @@ export function SearchResultsList({
           key={file.id}
           onPress={() => onOpenFile(file)}
           accessibilityLabel={file.name}
-          style={[styles.row, { gap: tokens.spacing('sm'), paddingVertical: tokens.spacing('sm') }]}
+          style={[
+            styles.row,
+            {
+              direction: isRTL ? 'rtl' : 'ltr',
+              gap: tokens.spacing('sm'),
+              paddingVertical: tokens.spacing('sm'),
+            },
+          ]}
         >
           <View
             style={[
@@ -103,7 +133,11 @@ export function SearchResultsList({
             <Text
               style={[
                 styles.name,
-                { color: colors.textPrimary, fontFamily: resolveDynamicFontFamily(file.name, 'regular') },
+                {
+                  color: colors.textPrimary,
+                  fontFamily: resolveDynamicFontFamily(file.name, 'regular'),
+                  ...rtlTextStyle(isRTL),
+                },
               ]}
               numberOfLines={1}
             >
@@ -113,7 +147,11 @@ export function SearchResultsList({
               <Text
                 style={[
                   styles.path,
-                  { color: colors.textSecondary, fontFamily: resolveDynamicFontFamily(pathLabel, 'medium') },
+                  {
+                    color: colors.textSecondary,
+                    fontFamily: resolveDynamicFontFamily(pathLabel, 'medium'),
+                    ...rtlTextStyle(isRTL),
+                  },
                 ]}
                 numberOfLines={1}
               >

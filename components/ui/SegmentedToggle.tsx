@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { useRTL } from '@/hooks/useRTL';
 import { iconSize } from '@/theme/iconSize';
 import { radius } from '@/theme/radius';
 import { usePressScale } from '@/animations/usePressScale';
@@ -26,8 +27,9 @@ export function SegmentedToggle<T extends string>({
   onChange,
 }: SegmentedToggleProps<T>): ReactElement {
   const { colors } = useTheme();
+  const isRTL = useRTL();
   return (
-    <View style={[styles.track, { backgroundColor: colors.surface }]}>
+    <View style={[styles.track, { direction: isRTL ? 'rtl' : 'ltr', backgroundColor: colors.surface }]}>
       {options.map((option) => (
         <SegmentButton
           key={option.value}

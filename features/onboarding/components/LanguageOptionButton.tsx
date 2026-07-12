@@ -4,6 +4,8 @@ import Animated from 'react-native-reanimated';
 import { useScaleSelect } from '@/animations/useScaleSelect';
 import { usePressScale } from '@/animations/usePressScale';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { radius } from '@/theme/radius';
 import { shadows } from '@/theme/shadows';
 import { typography, resolveDynamicFontFamily } from '@/theme/typography';
@@ -27,6 +29,7 @@ export function LanguageOptionButton({
 }: LanguageOptionButtonProps): ReactElement {
   const { colors } = useTheme();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
   const selectStyle = useScaleSelect(isSelected, colors);
   const { animatedStyle: pressStyle, onPressIn, onPressOut, onPress: handlePress } = usePressScale({
     onPress,
@@ -64,6 +67,7 @@ export function LanguageOptionButton({
               fontFamily: resolveDynamicFontFamily(label, 'semiBold'),
               fontSize: labelFontSize,
               lineHeight: labelLineHeight,
+              ...rtlTextStyle(isRTL),
             },
           ]}
         >

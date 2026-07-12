@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { useRTL } from '@/hooks/useRTL';
 import { ACCENT_COLOR_TOKENS, accentColors, type AccentColorToken } from '@/theme/accentColors';
 import { iconSize } from '@/theme/iconSize';
 import { spacing } from '@/theme/spacing';
@@ -16,9 +17,10 @@ interface AccentColorPickerProps {
 export function AccentColorPicker({ value, onChange }: AccentColorPickerProps): ReactElement {
   const { t } = useTranslation();
   const { colors, mode } = useTheme();
+  const isRTL = useRTL();
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { direction: isRTL ? 'rtl' : 'ltr' }]}>
       {ACCENT_COLOR_TOKENS.map((token) => {
         const isSelected = token === value;
         return (

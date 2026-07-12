@@ -14,6 +14,8 @@ import { iconSize } from '@/theme/iconSize';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { useResponsiveTokens } from '@/hooks/useResponsiveTokens';
+import { useRTL } from '@/hooks/useRTL';
+import { rtlTextStyle } from '@/utils/rtl';
 import { useTheme } from '@/providers/ThemeProvider';
 import type { FolderEntity, SortOption, ViewMode } from '@/types/library';
 
@@ -45,6 +47,7 @@ export function CategoriesSection({
   const { t } = useTranslation();
   const { colors, fontFamilyForToken } = useTheme();
   const tokens = useResponsiveTokens();
+  const isRTL = useRTL();
   const [expanded, setExpanded] = useState(false);
   const [sortMenuVisible, setSortMenuVisible] = useState(false);
 
@@ -58,23 +61,39 @@ export function CategoriesSection({
 
   return (
     <View style={[styles.section, { marginTop: tokens.spacing('xxl') }]}>
-      <View style={[styles.header, { marginBottom: tokens.spacing('md') }]}>
+      <View
+        style={[
+          styles.header,
+          { direction: isRTL ? 'rtl' : 'ltr', marginBottom: tokens.spacing('md') },
+        ]}
+      >
         <Text
-          style={[styles.title, { color: colors.textPrimary, fontFamily: fontFamilyForToken('heading2') }]}
+          style={[
+            styles.title,
+            {
+              color: colors.textPrimary,
+              fontFamily: fontFamilyForToken('heading2'),
+              ...rtlTextStyle(isRTL),
+            },
+          ]}
         >
           {t('dashboard.categories.title')}
         </Text>
-        <View style={styles.headerControls}>
+        <View style={[styles.headerControls, { direction: isRTL ? 'rtl' : 'ltr' }]}>
           {canToggle ? (
             <PressableScale
               onPress={() => setExpanded((prev) => !prev)}
-              style={styles.viewAll}
+              style={[styles.viewAll, { direction: isRTL ? 'rtl' : 'ltr' }]}
               hitSlop={12}
             >
               <Text
                 style={[
                   styles.viewAllLabel,
-                  { color: colors.textSecondary, fontFamily: fontFamilyForToken('bodySmall') },
+                  {
+                    color: colors.textSecondary,
+                    fontFamily: fontFamilyForToken('bodySmall'),
+                    ...rtlTextStyle(isRTL),
+                  },
                 ]}
               >
                 {t(expanded ? 'dashboard.categories.viewLess' : 'dashboard.categories.viewAll')}
@@ -84,14 +103,18 @@ export function CategoriesSection({
           ) : null}
           <PressableScale
             onPress={() => setSortMenuVisible(true)}
-            style={styles.sortTrigger}
+            style={[styles.sortTrigger, { direction: isRTL ? 'rtl' : 'ltr' }]}
             hitSlop={12}
           >
             <Icon name="sort" size={iconSize.sm} color={colors.textSecondary} />
             <Text
               style={[
                 styles.sortLabel,
-                { color: colors.textSecondary, fontFamily: fontFamilyForToken('bodySmall') },
+                {
+                  color: colors.textSecondary,
+                  fontFamily: fontFamilyForToken('bodySmall'),
+                  ...rtlTextStyle(isRTL),
+                },
               ]}
             >
               {t(`dashboard.files.sort.${sortOption}`)}
